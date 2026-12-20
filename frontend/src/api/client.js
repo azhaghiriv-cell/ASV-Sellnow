@@ -1,4 +1,5 @@
-const BASE = '/api';
+const apiOrigin = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '');
+const BASE = apiOrigin ? `${apiOrigin}/api` : '/api';
 
 async function request(path, options = {}) {
   const res = await fetch(`${BASE}${path}`, {
@@ -88,5 +89,10 @@ export const api = {
   adminDeleteDevice: (id) =>
     request(`/admin/devices/${encodeURIComponent(id)}`, {
       method: 'DELETE',
+    }),
+  adminUploadImage: (image) =>
+    request('/admin/upload-image', {
+      method: 'POST',
+      body: JSON.stringify({ image }),
     }),
 };

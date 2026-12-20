@@ -3,6 +3,7 @@ import Brand from '../models/Brand.js';
 import DeviceModel from '../models/DeviceModel.js';
 import { isMongoConnected } from '../config/db.js';
 import { getBrands, getModels } from '../services/catalogStore.js';
+import { isCloudinaryConfigured, uploadImageToCloudinary } from '../services/cloudinary.js';
 
 const router = Router();
 
@@ -74,6 +75,19 @@ router.get('/devices', async (req, res, next) => {
   }
 });
 
+router.post('/upload-image', async (req, res, next) => {
+  try {
+    const { image, folder } = req.body || {};
+    if (!image || typeof image !== 'string') {
+      return res.status(400).json({ error: 'Image data is required' });
+    }
+    const url = await uploadImageToCloudinary(image, folder || 'asv-sellnow/devices');
+    res.json({ url });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.post('/devices', async (req, res, next) => {
   try {
     if (!isMongoConnected()) {
@@ -108,6 +122,11 @@ router.post('/devices', async (req, res, next) => {
           },
         ];
 
+    let resolvedThumbnailUrl = thumbnailUrl || '';
+    if (resolvedThumbnailUrl.startsWith('data:image/') && isCloudinaryConfigured()) {
+      resolvedThumbnailUrl = await uploadImageToCloudinary(resolvedThumbnailUrl);
+    }
+
     const created = await DeviceModel.create({
       categorySlug,
       brandSlug: resolvedBrandSlug,
@@ -116,7 +135,7 @@ router.post('/devices', async (req, res, next) => {
       name: name.trim(),
       slug,
       enumName,
-      thumbnailUrl: thumbnailUrl || '',
+      thumbnailUrl: resolvedThumbnailUrl,
       variants: cleanVariants,
     });
 
@@ -141,7 +160,14 @@ router.patch('/devices/:id', async (req, res, next) => {
     if (brandSlug !== undefined) update.brandSlug = brandSlug;
     if (brandName !== undefined) update.brandName = brandName;
     if (seriesName !== undefined) update.seriesName = seriesName;
-    if (thumbnailUrl !== undefined) update.thumbnailUrl = thumbnailUrl;
+    if (thumbnailUrl !== undefined) {
+      update.thumbnailUrl =
+        typeof thumbnailUrl === 'string' &&
+        thumbnailUrl.startsWith('data:image/') &&
+        isCloudinaryConfigured()
+          ? await uploadImageToCloudinary(thumbnailUrl)
+          : thumbnailUrl;
+    }
     if (Array.isArray(variants)) {
       update.variants = variants.map((v, idx) => ({
         externalId: v.externalId || idx + 1,
