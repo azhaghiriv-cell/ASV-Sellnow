@@ -12,6 +12,7 @@ export default function BottomNav() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const containerRef = useRef(null);
+  const topSearchRef = useRef(null);
 
   const navItems = [
     { label: 'Home', to: '/', icon: Home, match: (path) => path === '/' },
@@ -37,7 +38,9 @@ export default function BottomNav() {
 
   useEffect(() => {
     const handler = (e) => {
-      if (containerRef.current && !containerRef.current.contains(e.target)) {
+      const inBottom = containerRef.current && containerRef.current.contains(e.target);
+      const inTopSearch = topSearchRef.current && topSearchRef.current.contains(e.target);
+      if (!inBottom && !inTopSearch) {
         setSearchOpen(false);
       }
     };
@@ -63,14 +66,14 @@ export default function BottomNav() {
   }, [query]);
 
   return (
-    <div
-      ref={containerRef}
-      className="fixed inset-x-3 bottom-4 z-50 mx-auto flex max-w-md flex-col items-center gap-2.5 sm:inset-x-0 sm:bottom-6 sm:max-w-lg"
-    >
-      {/* Floating Light Liquid Glass Search Popover */}
+    <>
+      {/* Top Floating Light Liquid Glass Search Popover (under Navbar) */}
       {searchOpen && (
-        <div className="w-full rounded-3xl border border-white/85 bg-white/75 p-3 text-slate-900 shadow-[0_16px_40px_rgba(37,99,235,0.14),inset_0_1px_1px_rgba(255,255,255,0.95)] backdrop-blur-2xl">
-          <div className="flex items-center gap-2 rounded-2xl border border-blue-200/80 bg-white/80 px-3 py-2">
+        <div
+          ref={topSearchRef}
+          className="fixed inset-x-3 top-20 z-50 mx-auto w-auto max-w-md rounded-3xl border border-white/85 bg-white/85 p-3 text-slate-900 shadow-[0_16px_40px_rgba(37,99,235,0.16),inset_0_1px_1px_rgba(255,255,255,0.95)] backdrop-blur-2xl sm:inset-x-0 sm:max-w-lg"
+        >
+          <div className="flex items-center gap-2 rounded-2xl border border-blue-200/80 bg-white/90 px-3 py-2">
             <Search className="h-4 w-4 shrink-0 text-blue-600" />
             <input
               autoFocus
@@ -94,7 +97,7 @@ export default function BottomNav() {
           </div>
 
           {results.length > 0 && (
-            <div className="mt-2 max-h-56 space-y-1 overflow-y-auto pr-1">
+            <div className="mt-2 max-h-60 space-y-1 overflow-y-auto pr-1">
               {results.map((item) => (
                 <button
                   key={`${item.categorySlug}-${item.brandSlug}-${item.slug}`}
@@ -131,6 +134,11 @@ export default function BottomNav() {
           )}
         </div>
       )}
+
+      <div
+        ref={containerRef}
+        className="fixed inset-x-3 bottom-4 z-50 mx-auto flex max-w-md flex-col items-center gap-2.5 sm:inset-x-0 sm:bottom-6 sm:max-w-lg"
+      >
 
       {/* Light Blue-Tinted Liquid Glass Pill Bar + Separate Search Orb */}
       <div className="flex w-full items-center justify-center gap-2 sm:gap-3">
@@ -172,6 +180,7 @@ export default function BottomNav() {
           {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
         </button>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
