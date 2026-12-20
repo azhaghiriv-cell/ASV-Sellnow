@@ -93,6 +93,8 @@ export default function EvaluationPage({ city }) {
   const [pincode, setPincode] = useState('');
   const [pickupSlot, setPickupSlot] = useState('Tomorrow, 10:00 AM - 1:00 PM');
   const [payoutMethod, setPayoutMethod] = useState('UPI');
+  const [imei, setImei] = useState('');
+  const [photoUrl, setPhotoUrl] = useState('');
   const [orderCreated, setOrderCreated] = useState(null);
   const [orderError, setOrderError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -241,6 +243,18 @@ export default function EvaluationPage({ city }) {
     }
   };
 
+  const handlePhotoChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setPhotoUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleBookPickup = async (e) => {
     e.preventDefault();
     setOrderError('');
@@ -267,6 +281,10 @@ export default function EvaluationPage({ city }) {
           pincode,
           pickupSlot,
           payoutMethod,
+        },
+        deviceDetails: {
+          imei,
+          photoUrl,
         },
       });
       setOrderCreated(order);
@@ -474,6 +492,44 @@ export default function EvaluationPage({ city }) {
                       <option value="Bank Transfer">IMPS / Bank Transfer</option>
                     </select>
                   </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <input
+                      type="text"
+                      maxLength={20}
+                      value={imei}
+                      onChange={(e) => setImei(e.target.value.replace(/[^a-zA-Z0-9]/g, ''))}
+                      placeholder="IMEI / Serial Number (Optional)"
+                      className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+                    />
+                    <label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:border-indigo-400 hover:bg-indigo-50/40">
+                      <span className="flex items-center gap-2 truncate">
+                        <Camera className="h-4 w-4 shrink-0 text-indigo-600" />
+                        {photoUrl ? 'Device Photo Attached' : 'Upload Device Photo (Optional)'}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handlePhotoChange}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                  {photoUrl && (
+                    <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                      <img
+                        src={photoUrl}
+                        alt="Device preview"
+                        className="h-14 w-14 rounded-lg object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setPhotoUrl('')}
+                        className="text-xs font-semibold text-rose-600 hover:underline"
+                      >
+                        Remove photo
+                      </button>
+                    </div>
+                  )}
                   {orderError && (
                     <p className="rounded-xl bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-600">
                       {orderError}

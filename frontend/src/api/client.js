@@ -1,9 +1,27 @@
 const apiOrigin = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '');
 const BASE = apiOrigin ? `${apiOrigin}/api` : '/api';
 
+function getStoredToken(path) {
+  try {
+    if (path.startsWith('/admin') && path !== '/admin/login') {
+      const adminRaw = localStorage.getItem('asv_admin_session');
+      return adminRaw ? JSON.parse(adminRaw)?.token || '' : '';
+    }
+    const userRaw = localStorage.getItem('asv_user_session');
+    return userRaw ? JSON.parse(userRaw)?.otpToken || '' : '';
+  } catch {
+    return '';
+  }
+}
+
 async function request(path, options = {}) {
+  const token = getStoredToken(path);
   const res = await fetch(`${BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
+    },
     ...options,
   });
   const data = await res.json();
@@ -37,6 +55,18 @@ export const api = {
   createOrder: (payload) =>
     request('/orders', { method: 'POST', body: JSON.stringify(payload) }),
   getOrders: () => request('/orders'),
+  cancelOrder: (orderCode) =>
+    request(`/orders/${encodeURIComponent(orderCode)}/cancel`, { method: 'PATCH' }),
+  rescheduleOrder: (orderCode, pickupSlot) =>
+    request(`/orders/${encodeURIComponent(orderCode)}/reschedule`, {
+      method: 'PATCH',
+      body: JSON.stringify({ pickupSlot }),
+    }),
+  adminLogin: (username, password) =>
+    request('/admin/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    }),
   adminGetOrders: () => request('/admin/orders'),
   adminUpdateOrderStatus: (orderCode, status) =>
     request(`/admin/orders/${encodeURIComponent(orderCode)}/status`, {

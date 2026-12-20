@@ -7,6 +7,7 @@ import catalogRoutes from './routes/catalogRoutes.js';
 import evaluationRoutes from './routes/evaluationRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import adminCatalogRoutes from './routes/adminCatalogRoutes.js';
+import { requireAdminAuth, signJwt, verifyAdminCredentials } from './services/authService.js';
 
 const app = express();
 const PORT = process.env.PORT || 5055;
@@ -24,6 +25,17 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/catalog', catalogRoutes);
 app.use('/api/evaluation', evaluationRoutes);
+
+app.post('/api/admin/login', (req, res) => {
+  const { username, password } = req.body || {};
+  if (!verifyAdminCredentials(username, password)) {
+    return res.status(401).json({ error: 'Invalid admin username or password' });
+  }
+  const token = signJwt({ role: 'admin', username: String(username).trim() });
+  res.json({ success: true, token, admin: { username: String(username).trim() } });
+});
+
+app.use('/api/admin', requireAdminAuth);
 app.use('/api', orderRoutes);
 app.use('/api/admin', adminCatalogRoutes);
 

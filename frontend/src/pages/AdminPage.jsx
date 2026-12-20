@@ -6,6 +6,8 @@ import {
   IndianRupee,
   KeyRound,
   Laptop,
+  Lock,
+  LogOut,
   MapPin,
   Package,
   Phone,
@@ -18,6 +20,7 @@ import {
   Users,
 } from 'lucide-react';
 import { api } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import AdminCatalogManager from '../components/AdminCatalogManager';
 
 const STATUS_SELECT_OPTIONS = [
@@ -38,6 +41,12 @@ const STATUS_BADGE = {
 };
 
 export default function AdminPage() {
+  const { isAdminAuthenticated, admin, adminLogin, adminLogout } = useAuth();
+  const [adminUser, setAdminUser] = useState('admin');
+  const [adminPass, setAdminPass] = useState('');
+  const [adminAuthError, setAdminAuthError] = useState('');
+  const [adminLoggingIn, setAdminLoggingIn] = useState(false);
+
   const [orders, setOrders] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [stats, setStats] = useState({
@@ -83,8 +92,25 @@ export default function AdminPage() {
   };
 
   useEffect(() => {
-    loadData();
-  }, []);
+    if (isAdminAuthenticated) {
+      loadData();
+    }
+  }, [isAdminAuthenticated]);
+
+  const handleAdminLoginSubmit = async (e) => {
+    e.preventDefault();
+    setAdminAuthError('');
+    setAdminLoggingIn(true);
+    try {
+      const res = await api.adminLogin(adminUser, adminPass);
+      adminLogin({ username: res.admin?.username || adminUser, token: res.token });
+      setAdminPass('');
+    } catch (err) {
+      setAdminAuthError(err.message);
+    } finally {
+      setAdminLoggingIn(false);
+    }
+  };
 
   const handleCreateEmployee = async (e) => {
     e.preventDefault();
@@ -198,7 +224,64 @@ export default function AdminPage() {
     const matchesStatus = statusFilter === 'ALL' || o.status === statusFilter;
     const q = search.trim().toLowerCase();
     if (!q) return matchesStatus;
+    if (!isAdminAuthenticated) {
     return (
+      <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-14 sm:px-6">
+        <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-8">
+          <div className="mb-6 text-center">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+              <Lock className="h-6 w-6" />
+            </div>
+            <h1 className="text-2xl font-extrabold text-slate-900">Admin Panel Login</h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Sign in with your admin credentials to manage orders, employees, and catalog.
+            </p>
+          </div>
+          <form onSubmit={handleAdminLoginSubmit} className="space-y-4">
+            <div>
+              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">
+                Username
+              </label>
+              <input
+                type="text"
+                required
+                value={adminUser}
+                onChange={(e) => setAdminUser(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:bg-white"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">
+                Password
+              </label>
+              <input
+                type="password"
+                required
+                value={adminPass}
+                onChange={(e) => setAdminPass(e.target.value)}
+                placeholder="Enter admin password"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:bg-white"
+              />
+            </div>
+            {adminAuthError && (
+              <p className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600">
+                {adminAuthError}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={adminLoggingIn}
+              className="w-full rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-50"
+            >
+              {adminLoggingIn ? 'Signing in...' : 'Sign In to Admin Panel'}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  return (
       matchesStatus &&
       (o.orderCode?.toLowerCase().includes(q) ||
         o.modelName?.toLowerCase().includes(q) ||
@@ -209,6 +292,63 @@ export default function AdminPage() {
         o.city?.toLowerCase().includes(q))
     );
   });
+
+  if (!isAdminAuthenticated) {
+    return (
+      <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-14 sm:px-6">
+        <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-8">
+          <div className="mb-6 text-center">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+              <Lock className="h-6 w-6" />
+            </div>
+            <h1 className="text-2xl font-extrabold text-slate-900">Admin Panel Login</h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Sign in with your admin credentials to manage orders, employees, and catalog.
+            </p>
+          </div>
+          <form onSubmit={handleAdminLoginSubmit} className="space-y-4">
+            <div>
+              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">
+                Username
+              </label>
+              <input
+                type="text"
+                required
+                value={adminUser}
+                onChange={(e) => setAdminUser(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:bg-white"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">
+                Password
+              </label>
+              <input
+                type="password"
+                required
+                value={adminPass}
+                onChange={(e) => setAdminPass(e.target.value)}
+                placeholder="Enter admin password"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:bg-white"
+              />
+            </div>
+            {adminAuthError && (
+              <p className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600">
+                {adminAuthError}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={adminLoggingIn}
+              className="w-full rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-50"
+            >
+              {adminLoggingIn ? 'Signing in...' : 'Sign In to Admin Panel'}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
@@ -241,6 +381,15 @@ export default function AdminPage() {
           >
             + Place Test Order
           </Link>
+          <button
+            type="button"
+            onClick={adminLogout}
+            title={`Logged in as ${admin?.username || 'admin'}`}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Logout
+          </button>
         </div>
       </div>
 
@@ -481,6 +630,25 @@ export default function AdminPage() {
                         {o.brandName} {o.modelName}
                       </p>
                       <p className="text-xs text-slate-500">Variant: {o.variantLabel}</p>
+                      {o.deviceDetails?.imei && (
+                        <p className="mt-0.5 text-[11px] font-medium text-slate-600">
+                          IMEI: {o.deviceDetails.imei}
+                        </p>
+                      )}
+                      {o.deviceDetails?.photoUrl && (
+                        <a
+                          href={o.deviceDetails.photoUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-1.5 inline-block"
+                        >
+                          <img
+                            src={o.deviceDetails.photoUrl}
+                            alt={o.modelName}
+                            className="h-12 w-12 rounded-lg border border-slate-200 object-cover"
+                          />
+                        </a>
+                      )}
                     </td>
                     <td className="px-4 py-4 align-top">
                       <p className="font-semibold text-slate-800">{o.customer?.name}</p>

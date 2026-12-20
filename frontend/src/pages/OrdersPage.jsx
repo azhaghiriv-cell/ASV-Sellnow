@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   Calendar,
   CheckCircle2,
   KeyRound,
+  LogIn,
   MapPin,
   PackageCheck,
   Phone,
   RefreshCw,
+  Smartphone,
   UserCheck,
+  XCircle,
 } from 'lucide-react';
 import { api } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 
 const STATUS_STYLE = {
   'Order Received': 'bg-emerald-50 text-emerald-700',
@@ -20,31 +24,105 @@ const STATUS_STYLE = {
   Cancelled: 'bg-rose-50 text-rose-700',
 };
 
+const PICKUP_SLOTS = [
+  'Tomorrow, 10:00 AM - 1:00 PM',
+  'Tomorrow, 2:00 PM - 5:00 PM',
+  'Tomorrow, 5:00 PM - 8:00 PM',
+];
+
+const NON_EDITABLE_STATUSES = ['Pickup Successful', 'Completed', 'Cancelled'];
+
 export default function OrdersPage() {
+  const { isAuthenticated, user } = useAuth();
+  const location = useLocation();
   const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [reschedulingCode, setReschedulingCode] = useState('');
+  const [newSlot, setNewSlot] = useState(PICKUP_SLOTS[0]);
+  const [busyCode, setBusyCode] = useState('');
 
   const fetchOrders = (showLoader = false) => {
+    if (!isAuthenticated) return;
     if (showLoader) setLoading(true);
+    setError('');
     api
       .getOrders()
       .then(setOrders)
+      .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   };
 
   useEffect(() => {
+    if (!isAuthenticated) {
+      setOrders([]);
+      return;
+    }
     fetchOrders(true);
     const interval = setInterval(() => fetchOrders(false), 5000);
     return () => clearInterval(interval);
-  }, []);
+  }, [isAuthenticated]);
+
+  const handleCancelOrder = async (orderCode) => {
+    setBusyCode(orderCode);
+    setError('');
+    try {
+      const updated = await api.cancelOrder(orderCode);
+      setOrders((prev) => prev.map((o) => (o.orderCode === orderCode ? updated : o)));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusyCode('');
+    }
+  };
+
+  const handleRescheduleSubmit = async (e, orderCode) => {
+    e.preventDefault();
+    setBusyCode(orderCode);
+    setError('');
+    try {
+      const updated = await api.rescheduleOrder(orderCode, newSlot);
+      setOrders((prev) => prev.map((o) => (o.orderCode === orderCode ? updated : o)));
+      setReschedulingCode('');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusyCode('');
+    }
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-16 text-center sm:px-6">
+        <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+            <LogIn className="h-7 w-7" />
+          </div>
+          <h1 className="text-2xl font-extrabold text-slate-900">Login to View Your Orders</h1>
+          <p className="mt-2 text-sm text-slate-500">
+            Sign in with your mobile number to view your scheduled doorstep pickups, cancel, or
+            reschedule your orders.
+          </p>
+          <Link
+            to="/login"
+            state={{ from: location }}
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700"
+          >
+            <LogIn className="h-4 w-4" />
+            Login / Sign Up
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Scheduled Doorstep Pickups</h1>
+          <h1 className="text-2xl font-extrabold text-slate-900">My Doorstep Pickups</h1>
           <p className="text-sm text-slate-500">
-            Track your device sell orders, assigned pickup executive, and pickup OTP
+            Showing orders for +91 {user?.phone} — track, reschedule, or cancel anytime
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -65,6 +143,12 @@ export default function OrdersPage() {
         </div>
       </div>
 
+      {error && (
+        <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+          {error}
+        </div>
+      )}
+
       {loading ? (
         <div className="space-y-3">
           <div className="h-28 animate-pulse rounded-2xl bg-slate-200" />
@@ -80,97 +164,178 @@ export default function OrdersPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {orders.map((o) => (
-            <div
-              key={o.orderCode}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
-            >
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-bold text-indigo-700">
-                      {o.orderCode}
-                    </span>
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        STATUS_STYLE[o.status] || 'bg-emerald-50 text-emerald-700'
-                      }`}
+          {orders.map((o) => {
+            const canEdit = !NON_EDITABLE_STATUSES.includes(o.status);
+            return (
+              <div
+                key={o.orderCode}
+                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+              >
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                  <div className="flex items-start gap-4">
+                    {o.deviceDetails?.photoUrl && (
+                      <img
+                        src={o.deviceDetails.photoUrl}
+                        alt={o.modelName}
+                        className="h-16 w-16 shrink-0 rounded-xl border border-slate-200 object-cover"
+                      />
+                    )}
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-bold text-indigo-700">
+                          {o.orderCode}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            STATUS_STYLE[o.status] || 'bg-emerald-50 text-emerald-700'
+                          }`}
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          {o.status}
+                        </span>
+                      </div>
+                      <h2 className="text-base font-bold text-slate-900">
+                        {o.modelName} ({o.variantLabel})
+                      </h2>
+                      <div className="flex flex-wrap gap-4 text-xs text-slate-500">
+                        <span className="flex items-center gap-1">
+                          <MapPin className="h-3.5 w-3.5" />
+                          {o.city} · {o.customer?.pincode}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Calendar className="h-3.5 w-3.5" />
+                          {o.customer?.pickupSlot}
+                        </span>
+                        {o.deviceDetails?.imei && (
+                          <span className="flex items-center gap-1">
+                            <Smartphone className="h-3.5 w-3.5" />
+                            IMEI: {o.deviceDetails.imei}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="text-left sm:text-right">
+                    <p className="text-xs text-slate-500">
+                      Locked Offer ({o.customer?.payoutMethod})
+                    </p>
+                    <p className="text-2xl font-extrabold text-emerald-600">
+                      ₹ {o.pricing?.finalPrice?.toLocaleString('en-IN')}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Cancel / Reschedule Actions */}
+                {canEdit && (
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                    {reschedulingCode === o.orderCode ? (
+                      <form
+                        onSubmit={(e) => handleRescheduleSubmit(e, o.orderCode)}
+                        className="flex flex-wrap items-center gap-2"
+                      >
+                        <select
+                          value={newSlot}
+                          onChange={(e) => setNewSlot(e.target.value)}
+                          className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-blue-500"
+                        >
+                          {PICKUP_SLOTS.map((slot) => (
+                            <option key={slot} value={slot}>
+                              {slot}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="submit"
+                          disabled={busyCode === o.orderCode}
+                          className="rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+                        >
+                          Save Slot
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setReschedulingCode('')}
+                          className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                        >
+                          Close
+                        </button>
+                      </form>
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReschedulingCode(o.orderCode);
+                            setNewSlot(o.customer?.pickupSlot || PICKUP_SLOTS[0]);
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                        >
+                          <Calendar className="h-3.5 w-3.5" />
+                          Reschedule Pickup
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyCode === o.orderCode}
+                          onClick={() => handleCancelOrder(o.orderCode)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                        >
+                          <XCircle className="h-3.5 w-3.5" />
+                          {busyCode === o.orderCode ? 'Updating...' : 'Cancel Order'}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Assigned Pickup Employee */}
+                {o.assignedEmployee?.name && (
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-2.5 text-xs">
+                    <div className="flex items-center gap-2 font-semibold text-blue-900">
+                      <UserCheck className="h-4 w-4 text-blue-600" />
+                      <span>Pickup Executive: {o.assignedEmployee.name}</span>
+                    </div>
+                    <a
+                      href={`tel:${o.assignedEmployee.phone}`}
+                      className="inline-flex items-center gap-1 font-bold text-blue-700 hover:underline"
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      {o.status}
-                    </span>
+                      <Phone className="h-3.5 w-3.5" />
+                      +91 {o.assignedEmployee.phone}
+                    </a>
                   </div>
-                  <h2 className="text-base font-bold text-slate-900">
-                    {o.modelName} ({o.variantLabel})
-                  </h2>
-                  <div className="flex flex-wrap gap-4 text-xs text-slate-500">
-                    <span className="flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5" />
-                      {o.city} · {o.customer?.pincode}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5" />
-                      {o.customer?.pickupSlot}
-                    </span>
-                  </div>
-                </div>
+                )}
 
-                <div className="text-left sm:text-right">
-                  <p className="text-xs text-slate-500">Locked Offer ({o.customer?.payoutMethod})</p>
-                  <p className="text-2xl font-extrabold text-emerald-600">
-                    ₹ {o.pricing?.finalPrice?.toLocaleString('en-IN')}
-                  </p>
-                </div>
+                {/* Pickup Confirmation OTP Banner (when admin triggers pickup) */}
+                {o.status === 'Pickup Pending OTP' && o.pickupOtp && (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-200/70 text-amber-800">
+                        <KeyRound className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-amber-900">
+                          Pickup Confirmation OTP
+                        </p>
+                        <p className="text-[11px] text-amber-700">
+                          Share this OTP with the pickup executive to complete your pickup
+                        </p>
+                      </div>
+                    </div>
+                    <span className="rounded-xl bg-white px-4 py-1.5 text-xl font-extrabold tracking-[0.3em] text-amber-900 shadow-xs">
+                      {o.pickupOtp}
+                    </span>
+                  </div>
+                )}
+
+                {/* Pickup Successful Banner */}
+                {o.status === 'Pickup Successful' && (
+                  <div className="mt-3 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    Pickup Successful! Your device has been picked up and verified.
+                  </div>
+                )}
               </div>
-
-              {/* Assigned Pickup Employee */}
-              {o.assignedEmployee?.name && (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-2.5 text-xs">
-                  <div className="flex items-center gap-2 font-semibold text-blue-900">
-                    <UserCheck className="h-4 w-4 text-blue-600" />
-                    <span>Pickup Executive: {o.assignedEmployee.name}</span>
-                  </div>
-                  <a
-                    href={`tel:${o.assignedEmployee.phone}`}
-                    className="inline-flex items-center gap-1 font-bold text-blue-700 hover:underline"
-                  >
-                    <Phone className="h-3.5 w-3.5" />
-                    +91 {o.assignedEmployee.phone}
-                  </a>
-                </div>
-              )}
-
-              {/* Pickup Confirmation OTP Banner (when admin triggers pickup) */}
-              {o.status === 'Pickup Pending OTP' && o.pickupOtp && (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-200/70 text-amber-800">
-                      <KeyRound className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-amber-900">
-                        Pickup Confirmation OTP
-                      </p>
-                      <p className="text-[11px] text-amber-700">
-                        Share this OTP with the pickup executive to complete your pickup
-                      </p>
-                    </div>
-                  </div>
-                  <span className="rounded-xl bg-white px-4 py-1.5 text-xl font-extrabold tracking-[0.3em] text-amber-900 shadow-xs">
-                    {o.pickupOtp}
-                  </span>
-                </div>
-              )}
-
-              {/* Pickup Successful Banner */}
-              {o.status === 'Pickup Successful' && (
-                <div className="mt-3 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  Pickup Successful! Your device has been picked up and verified.
-                </div>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

@@ -1,17 +1,18 @@
 import { createContext, useContext, useState } from 'react';
 
 const STORAGE_KEY = 'asv_user_session';
-const SESSION_TTL_MS = 30 * 60 * 1000;
+const ADMIN_STORAGE_KEY = 'asv_admin_session';
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 const AuthContext = createContext(null);
 
-function loadStoredSession() {
+function loadStored(key, tokenField) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (!parsed?.phone || !parsed?.otpToken || Date.now() > parsed.expiresAt) {
-      localStorage.removeItem(STORAGE_KEY);
+    if (!parsed?.[tokenField] || Date.now() > parsed.expiresAt) {
+      localStorage.removeItem(key);
       return null;
     }
     return parsed;
@@ -21,7 +22,8 @@ function loadStoredSession() {
 }
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(loadStoredSession);
+  const [user, setUser] = useState(() => loadStored(STORAGE_KEY, 'otpToken'));
+  const [admin, setAdmin] = useState(() => loadStored(ADMIN_STORAGE_KEY, 'token'));
 
   const login = ({ phone, name = '', otpToken }) => {
     const session = {
@@ -40,8 +42,35 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+  const adminLogin = ({ username, token }) => {
+    const session = {
+      username,
+      token,
+      expiresAt: Date.now() + SESSION_TTL_MS,
+    };
+    localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(session));
+    setAdmin(session);
+    return session;
+  };
+
+  const adminLogout = () => {
+    localStorage.removeItem(ADMIN_STORAGE_KEY);
+    setAdmin(null);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: Boolean(user), login, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isAuthenticated: Boolean(user),
+        login,
+        logout,
+        admin,
+        isAdminAuthenticated: Boolean(admin),
+        adminLogin,
+        adminLogout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

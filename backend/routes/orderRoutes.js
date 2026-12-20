@@ -1,14 +1,15 @@
-import crypto from 'crypto';
 import { Router } from 'express';
 import PickupOrder from '../models/PickupOrder.js';
 import Employee from '../models/Employee.js';
+import OtpRecord from '../models/OtpRecord.js';
 import { isMongoConnected } from '../config/db.js';
 import { getModelWithVariants } from '../services/catalogStore.js';
 import { calculateResaleQuote } from '../services/pricingEngine.js';
+import { requireUserAuth, sendSmsOtp, signJwt } from '../services/authService.js';
+import { isCloudinaryConfigured, uploadImageToCloudinary } from '../services/cloudinary.js';
 
 const router = Router();
 const otpStore = new Map();
-const verifiedTokens = new Map();
 const memoryOrders = [];
 const memoryEmployees = [];
 
@@ -26,49 +27,81 @@ function sanitizeOrderForAdmin(order) {
   return rest;
 }
 
-// Generate random 4-digit OTP on site
-router.post('/auth/send-otp', (req, res) => {
-  const { phone } = req.body;
-  if (!phone || !/^\d{10}$/.test(String(phone))) {
-    return res.status(400).json({ error: 'Enter a valid 10-digit mobile number' });
+// Generate random 4-digit OTP (sends SMS if Twilio is configured, otherwise demo OTP)
+router.post('/auth/send-otp', async (req, res, next) => {
+  try {
+    const { phone } = req.body;
+    const normalizedPhone = String(phone || '').trim();
+    if (!/^\d{10}$/.test(normalizedPhone)) {
+      return res.status(400).json({ error: 'Enter a valid 10-digit mobile number' });
+    }
+    const otp = String(Math.floor(1000 + Math.random() * 9000));
+    const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+
+    if (isMongoConnected()) {
+      await OtpRecord.findOneAndUpdate(
+        { phone: normalizedPhone },
+        { otp, expiresAt },
+        { upsert: true, new: true }
+      );
+    } else {
+      otpStore.set(normalizedPhone, { otp, expiresAt: expiresAt.getTime() });
+    }
+
+    const delivery = await sendSmsOtp(normalizedPhone, otp);
+    res.json({
+      success: true,
+      message: delivery.smsSent
+        ? `OTP sent via SMS to +91 ${normalizedPhone}`
+        : `OTP generated for +91 ${normalizedPhone}`,
+      smsSent: delivery.smsSent,
+      ...(delivery.generatedOtp ? { generatedOtp: delivery.generatedOtp } : {}),
+    });
+  } catch (err) {
+    next(err);
   }
-  const otp = String(Math.floor(1000 + Math.random() * 9000));
-  otpStore.set(String(phone), { otp, expiresAt: Date.now() + 5 * 60 * 1000 });
-  res.json({
-    success: true,
-    message: `OTP generated for +91 ${phone}`,
-    generatedOtp: otp,
-  });
 });
 
-router.post('/auth/verify-otp', (req, res) => {
-  const { phone, otp, name } = req.body;
-  const normalizedPhone = String(phone || '').trim();
-  const normalizedOtp = String(otp || '').trim();
-  const normalizedName = String(name || '').trim();
-  const record = otpStore.get(normalizedPhone);
+router.post('/auth/verify-otp', async (req, res, next) => {
+  try {
+    const { phone, otp, name } = req.body;
+    const normalizedPhone = String(phone || '').trim();
+    const normalizedOtp = String(otp || '').trim();
+    const normalizedName = String(name || '').trim();
 
-  if (!record || record.otp !== normalizedOtp || Date.now() > record.expiresAt) {
-    return res.status(401).json({ error: 'Invalid or expired OTP. Please check and try again.' });
+    let isValid = false;
+    if (isMongoConnected()) {
+      const record = await OtpRecord.findOne({ phone: normalizedPhone }).lean();
+      if (record && record.otp === normalizedOtp && Date.now() <= new Date(record.expiresAt).getTime()) {
+        isValid = true;
+        await OtpRecord.deleteOne({ phone: normalizedPhone });
+      }
+    } else {
+      const record = otpStore.get(normalizedPhone);
+      if (record && record.otp === normalizedOtp && Date.now() <= record.expiresAt) {
+        isValid = true;
+        otpStore.delete(normalizedPhone);
+      }
+    }
+
+    if (!isValid) {
+      return res.status(401).json({ error: 'Invalid or expired OTP. Please check and try again.' });
+    }
+
+    const otpToken = signJwt({ role: 'user', phone: normalizedPhone, name: normalizedName });
+
+    res.json({
+      success: true,
+      otpToken,
+      user: { phone: normalizedPhone, name: normalizedName },
+    });
+  } catch (err) {
+    next(err);
   }
-
-  otpStore.delete(normalizedPhone);
-  const otpToken = crypto.randomBytes(16).toString('hex');
-  verifiedTokens.set(otpToken, {
-    phone: normalizedPhone,
-    name: normalizedName,
-    expiresAt: Date.now() + 30 * 60 * 1000,
-  });
-
-  res.json({
-    success: true,
-    otpToken,
-    user: { phone: normalizedPhone, name: normalizedName },
-  });
 });
 
-// Create pickup order with server-verified OTP & pricing
-router.post('/orders', async (req, res, next) => {
+// Create pickup order with server-verified JWT & pricing
+router.post('/orders', requireUserAuth, async (req, res, next) => {
   try {
     const {
       categorySlug,
@@ -78,21 +111,16 @@ router.post('/orders', async (req, res, next) => {
       city,
       evaluation,
       customer,
-      otpToken,
+      deviceDetails,
     } = req.body;
 
     if (!customer?.name || !customer?.phone || !customer?.address || !customer?.pincode) {
       return res.status(400).json({ error: 'Missing required customer pickup details' });
     }
 
-    const tokenRecord = otpToken ? verifiedTokens.get(otpToken) : null;
-    if (
-      !tokenRecord ||
-      tokenRecord.phone !== String(customer.phone).trim() ||
-      Date.now() > tokenRecord.expiresAt
-    ) {
-      return res.status(401).json({
-        error: 'OTP verification required. Please verify your OTP before placing the order.',
+    if (req.user.phone !== String(customer.phone).trim()) {
+      return res.status(403).json({
+        error: 'Phone number does not match your logged-in account.',
       });
     }
 
@@ -110,6 +138,15 @@ router.post('/orders', async (req, res, next) => {
       ...evaluation,
     });
 
+    let photoUrl = String(deviceDetails?.photoUrl || '').trim();
+    if (photoUrl.startsWith('data:image/') && isCloudinaryConfigured()) {
+      try {
+        photoUrl = await uploadImageToCloudinary(photoUrl, 'asv-mobiles/orders');
+      } catch {
+        // Fallback to storing data URL if Cloudinary upload fails
+      }
+    }
+
     const orderDoc = {
       orderCode: `ASV-${Math.floor(100000 + Math.random() * 900000)}`,
       categorySlug,
@@ -121,6 +158,10 @@ router.post('/orders', async (req, res, next) => {
       evaluation,
       pricing,
       customer,
+      deviceDetails: {
+        imei: String(deviceDetails?.imei || '').trim(),
+        photoUrl,
+      },
       status: 'Order Received',
       otpVerified: true,
       pickupOtp: null,
@@ -129,8 +170,6 @@ router.post('/orders', async (req, res, next) => {
       assignedEmployee: { id: null, name: null, phone: null },
       createdAt: new Date().toISOString(),
     };
-
-    verifiedTokens.delete(otpToken);
 
     if (isMongoConnected()) {
       const saved = await PickupOrder.create(orderDoc);
@@ -144,13 +183,106 @@ router.post('/orders', async (req, res, next) => {
   }
 });
 
-router.get('/orders', async (_req, res, next) => {
+// Return only the authenticated user's orders
+router.get('/orders', requireUserAuth, async (req, res, next) => {
   try {
+    const userPhone = req.user.phone;
     if (isMongoConnected()) {
-      const list = await PickupOrder.find().sort({ createdAt: -1 }).limit(50).lean();
+      const list = await PickupOrder.find({ 'customer.phone': userPhone })
+        .sort({ createdAt: -1 })
+        .limit(50)
+        .lean();
       return res.json(list);
     }
-    res.json([...memoryOrders].reverse());
+    res.json(
+      [...memoryOrders]
+        .reverse()
+        .filter((o) => o.customer?.phone === userPhone)
+    );
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Allow authenticated user to cancel their own order
+router.patch('/orders/:orderCode/cancel', requireUserAuth, async (req, res, next) => {
+  try {
+    const { orderCode } = req.params;
+    const userPhone = req.user.phone;
+    const nonCancellable = ['Pickup Successful', 'Completed', 'Cancelled'];
+
+    if (isMongoConnected()) {
+      const existing = await PickupOrder.findOne({ orderCode, 'customer.phone': userPhone });
+      if (!existing) {
+        return res.status(404).json({ error: 'Order not found' });
+      }
+      if (nonCancellable.includes(existing.status)) {
+        return res.status(400).json({ error: `Cannot cancel order with status "${existing.status}"` });
+      }
+      existing.status = 'Cancelled';
+      await existing.save();
+      return res.json(existing);
+    }
+
+    const order = memoryOrders.find(
+      (o) => o.orderCode === orderCode && o.customer?.phone === userPhone
+    );
+    if (!order) {
+      return res.status(404).json({ error: 'Order not found' });
+    }
+    if (nonCancellable.includes(order.status)) {
+      return res.status(400).json({ error: `Cannot cancel order with status "${order.status}"` });
+    }
+    order.status = 'Cancelled';
+    res.json(order);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Allow authenticated user to reschedule their own order's pickup slot
+router.patch('/orders/:orderCode/reschedule', requireUserAuth, async (req, res, next) => {
+  try {
+    const { orderCode } = req.params;
+    const pickupSlot = String(req.body?.pickupSlot || '').trim();
+    const userPhone = req.user.phone;
+
+    if (!pickupSlot) {
+      return res.status(400).json({ error: 'Pickup slot is required' });
+    }
+
+    const nonEditable = ['Pickup Successful', 'Completed', 'Cancelled'];
+
+    if (isMongoConnected()) {
+      const existing = await PickupOrder.findOne({ orderCode, 'customer.phone': userPhone });
+      if (!existing) {
+        return res.status(404).json({ error: 'Order not found' });
+      }
+      if (nonEditable.includes(existing.status)) {
+        return res.status(400).json({ error: `Cannot reschedule order with status "${existing.status}"` });
+      }
+      existing.customer.pickupSlot = pickupSlot;
+      if (existing.status === 'Order Received') {
+        existing.status = 'Pickup Scheduled';
+      }
+      await existing.save();
+      return res.json(existing);
+    }
+
+    const order = memoryOrders.find(
+      (o) => o.orderCode === orderCode && o.customer?.phone === userPhone
+    );
+    if (!order) {
+      return res.status(404).json({ error: 'Order not found' });
+    }
+    if (nonEditable.includes(order.status)) {
+      return res.status(400).json({ error: `Cannot reschedule order with status "${order.status}"` });
+    }
+    order.customer.pickupSlot = pickupSlot;
+    if (order.status === 'Order Received') {
+      order.status = 'Pickup Scheduled';
+    }
+    res.json(order);
   } catch (err) {
     next(err);
   }
