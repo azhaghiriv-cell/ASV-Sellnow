@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ChevronRight, Search } from 'lucide-react';
+import { ChevronRight, Laptop, Search, Smartphone } from 'lucide-react';
 import { api } from '../api/client';
 
 export default function BrandListPage() {
@@ -25,12 +25,42 @@ export default function BrandListPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="mb-6 flex items-center gap-2 text-xs font-medium text-slate-500">
-        <Link to="/" className="hover:text-indigo-600">
-          Home
-        </Link>
-        <ChevronRight className="h-3.5 w-3.5" />
-        <span className="text-slate-900">{isLaptop ? 'Sell Laptop' : 'Sell Phone'}</span>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+          <Link to="/" className="hover:text-indigo-600">
+            Home
+          </Link>
+          <ChevronRight className="h-3.5 w-3.5" />
+          <span className="text-slate-900">{isLaptop ? 'Sell Laptop' : 'Sell Phone'}</span>
+        </div>
+
+        {/* Mobile / Laptop Switcher */}
+        <div className="inline-flex rounded-2xl border border-white/85 bg-white/65 p-1 shadow-[0_6px_20px_rgba(37,99,235,0.08),inset_0_1px_1px_rgba(255,255,255,0.9)] backdrop-blur-xl">
+          <Link
+            to="/sell/sell-old-phone"
+            onClick={() => setFilter('')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition sm:text-sm ${
+              !isLaptop
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'text-slate-700 hover:bg-white/70 hover:text-blue-600'
+            }`}
+          >
+            <Smartphone className="h-4 w-4" />
+            Mobile Phone
+          </Link>
+          <Link
+            to="/sell/sell-old-laptop"
+            onClick={() => setFilter('')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition sm:text-sm ${
+              isLaptop
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'text-slate-700 hover:bg-white/70 hover:text-blue-600'
+            }`}
+          >
+            <Laptop className="h-4 w-4" />
+            Laptop
+          </Link>
+        </div>
       </div>
 
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
