@@ -104,8 +104,8 @@ export default function Navbar({ city, setCity }) {
 
         {/* Right Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2.5">
-          {/* Expandable Search */}
-          <div ref={boxRef} className="relative">
+          {/* Expandable Search (Desktop / Laptop only) */}
+          <div ref={boxRef} className="relative hidden lg:block">
             {searchOpen ? (
               <div className="flex items-center rounded-xl border border-blue-200 bg-slate-50 px-2.5 py-1.5">
                 <Search className="h-4 w-4 text-blue-600" />
