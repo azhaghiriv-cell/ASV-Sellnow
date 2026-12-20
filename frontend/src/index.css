@@ -21,10 +21,11 @@
       inset 0 1px 1px rgba(255, 255, 255, 0.92);
   }
 
-  /* Liquid Glass Buttons & Pill CTAs */
+  /* Liquid Glass Buttons & Pill CTAs (excluding plain header/bottom nav links) */
   button:not([aria-label="Toggle navigation menu"]),
-  a[class*="rounded-xl"][class*="px-"],
-  a[class*="rounded-full"][class*="px-"] {
+  main a[class*="rounded-xl"][class*="px-"],
+  main a[class*="rounded-full"][class*="px-"],
+  header a[class*="bg-blue-600"] {
     backdrop-filter: blur(14px) saturate(150%);
     -webkit-backdrop-filter: blur(14px) saturate(150%);
     box-shadow:
@@ -34,8 +35,9 @@
   }
 
   button:not(:disabled):hover,
-  a[class*="rounded-xl"][class*="px-"]:hover,
-  a[class*="rounded-full"][class*="px-"]:hover {
+  main a[class*="rounded-xl"][class*="px-"]:hover,
+  main a[class*="rounded-full"][class*="px-"]:hover,
+  header a[class*="bg-blue-600"]:hover {
     transform: translateY(-1px);
     box-shadow:
       0 8px 20px rgba(15, 23, 42, 0.12),

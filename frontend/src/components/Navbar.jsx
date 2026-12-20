@@ -9,7 +9,6 @@ import {
   PackageCheck,
   PlayCircle,
   Search,
-  ShieldCheck,
   Tag,
   User,
   X,
@@ -58,7 +57,7 @@ export default function Navbar({ city, setCity }) {
   }, [query]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-white/80 bg-white/55 shadow-[0_8px_32px_rgba(37,99,235,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         {/* Brand */}
         <Link to="/" className="flex items-center gap-2.5 shrink-0">
@@ -75,41 +74,30 @@ export default function Navbar({ city, setCity }) {
           </div>
         </Link>
 
-        {/* Center Nav Links */}
-        <nav className="hidden items-center gap-2 lg:flex">
+        {/* Center Nav Links — Clean Plain Text */}
+        <nav className="hidden items-center gap-6 lg:flex">
           <Link
             to="/sell/sell-old-phone"
-            className="flex items-center gap-1.5 rounded-xl bg-blue-50 px-3.5 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"
+            className="whitespace-nowrap text-sm font-semibold text-blue-600 transition hover:text-blue-700"
           >
-            <Tag className="h-4 w-4" />
             Sell a Device
           </Link>
           <a
             href="/#how-it-works"
-            className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+            className="whitespace-nowrap text-sm font-medium text-slate-700 transition hover:text-blue-600"
           >
-            <PlayCircle className="h-4 w-4 text-slate-500" />
             How It Works
           </a>
           <Link
             to="/orders"
-            className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+            className="whitespace-nowrap text-sm font-medium text-slate-700 transition hover:text-blue-600"
           >
-            <PackageCheck className="h-4 w-4 text-slate-500" />
             Track Order
-          </Link>
-          <Link
-            to="/admin"
-            className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-indigo-600 transition hover:bg-indigo-50"
-          >
-            <ShieldCheck className="h-4 w-4" />
-            Admin Panel
           </Link>
           <a
             href="/#popular-brands"
-            className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+            className="whitespace-nowrap text-sm font-medium text-slate-700 transition hover:text-blue-600"
           >
-            <HelpCircle className="h-4 w-4 text-slate-500" />
             Popular Brands
           </a>
         </nav>
@@ -209,15 +197,14 @@ export default function Navbar({ city, setCity }) {
           {/* Track / Auth CTA */}
           <Link
             to="/orders"
-            className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 sm:inline-flex"
+            className="hidden whitespace-nowrap text-sm font-semibold text-slate-700 transition hover:text-blue-600 sm:inline-flex"
           >
-            <PackageCheck className="h-4 w-4 text-slate-500" />
             My Orders
           </Link>
 
           {isAuthenticated ? (
             <div className="flex items-center gap-2">
-              <span className="hidden items-center gap-1.5 rounded-xl bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700 sm:inline-flex">
+              <span className="hidden items-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700 sm:inline-flex">
                 <User className="h-3.5 w-3.5" />
                 {user.name || `+91 ${user.phone}`}
               </span>
@@ -225,7 +212,7 @@ export default function Navbar({ city, setCity }) {
                 type="button"
                 onClick={logout}
                 title="Logout"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Logout</span>
@@ -234,9 +221,9 @@ export default function Navbar({ city, setCity }) {
           ) : (
             <Link
               to="/login"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
             >
-              <LogIn className="h-4 w-4" />
+              <LogIn className="h-4 w-4 shrink-0" />
               Login
             </Link>
           )}
@@ -280,14 +267,6 @@ export default function Navbar({ city, setCity }) {
             >
               <PackageCheck className="h-4 w-4 text-slate-500" />
               My Orders
-            </Link>
-            <Link
-              to="/admin"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-indigo-600 hover:bg-indigo-50"
-            >
-              <ShieldCheck className="h-4 w-4" />
-              Admin Panel
             </Link>
             <a
               href="/#popular-brands"

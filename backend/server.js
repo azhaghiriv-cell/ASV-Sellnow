@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import dns from 'node:dns';
 import express from 'express';
 import cors from 'cors';
 import { connectDB, isMongoConnected } from './config/db.js';
@@ -11,6 +12,8 @@ import { requireAdminAuth, signJwt, verifyAdminCredentials } from './services/au
 
 const app = express();
 const PORT = process.env.PORT || 5055;
+
+dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
