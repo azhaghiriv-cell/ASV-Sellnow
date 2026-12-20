@@ -57,7 +57,7 @@ export default function Navbar({ city, setCity }) {
   }, [query]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/80 bg-white/55 shadow-[0_8px_32px_rgba(37,99,235,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl">
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-white/80 bg-white/55 shadow-[0_8px_32px_rgba(37,99,235,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6">
         {/* Brand */}
         <Link to="/" className="flex items-center gap-2.5 shrink-0">
