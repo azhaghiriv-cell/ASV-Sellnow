@@ -3,6 +3,47 @@
 @layer base {
   body {
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #eef2f7 0%, #e4ecf5 50%, #edf2f8 100%);
+    min-height: 100vh;
+  }
+}
+
+/* Liquid Glass Cards & Panels */
+@layer components {
+  [class*="rounded-2xl"][class*="bg-white"],
+  [class*="rounded-3xl"][class*="bg-white"] {
+    background-color: rgba(255, 255, 255, 0.62) !important;
+    backdrop-filter: blur(20px) saturate(165%);
+    -webkit-backdrop-filter: blur(20px) saturate(165%);
+    border-color: rgba(255, 255, 255, 0.75) !important;
+    box-shadow:
+      0 10px 30px rgba(15, 23, 42, 0.08),
+      inset 0 1px 1px rgba(255, 255, 255, 0.92);
+  }
+
+  /* Liquid Glass Buttons & Pill CTAs */
+  button:not([aria-label="Toggle navigation menu"]),
+  a[class*="rounded-xl"][class*="px-"],
+  a[class*="rounded-full"][class*="px-"] {
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    box-shadow:
+      0 4px 14px rgba(15, 23, 42, 0.08),
+      inset 0 1px 1px rgba(255, 255, 255, 0.55);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  }
+
+  button:not(:disabled):hover,
+  a[class*="rounded-xl"][class*="px-"]:hover,
+  a[class*="rounded-full"][class*="px-"]:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      0 8px 20px rgba(15, 23, 42, 0.12),
+      inset 0 1px 2px rgba(255, 255, 255, 0.75);
+  }
+
+  button:not(:disabled):active {
+    transform: translateY(0);
   }
 }
 

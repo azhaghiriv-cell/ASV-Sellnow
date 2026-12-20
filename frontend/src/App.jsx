@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import BottomNav from './components/BottomNav';
 import HomePage from './pages/HomePage';
 import BrandListPage from './pages/BrandListPage';
 import ModelListPage from './pages/ModelListPage';
@@ -18,7 +19,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="flex min-h-screen flex-col bg-slate-50">
+        <div className="flex min-h-screen flex-col bg-gradient-to-br from-slate-100 via-blue-50/50 to-slate-200/70 pb-24">
           <Navbar city={city} setCity={setCity} />
           <main className="flex-1">
             <Routes>
@@ -39,6 +40,7 @@ export default function App() {
             </Routes>
           </main>
           <Footer city={city} />
+          <BottomNav />
         </div>
       </BrowserRouter>
     </AuthProvider>
