@@ -230,7 +230,7 @@ export default function Navbar({ city, setCity }) {
 
       {/* Smooth 50% Right-Side Liquid Glass Drawer (Mobile) */}
       <div
-        className={`fixed inset-0 z-50 lg:hidden transition-opacity duration-300 ease-out ${
+        className={`fixed inset-0 z-[60] lg:hidden transition-opacity duration-300 ease-out ${
           mobileMenuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >
