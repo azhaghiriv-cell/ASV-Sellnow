@@ -58,7 +58,7 @@ export default function Navbar({ city, setCity }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/80 bg-white/55 shadow-[0_8px_32px_rgba(37,99,235,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6">
         {/* Brand */}
         <Link to="/" className="flex items-center gap-2.5 shrink-0">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-lg font-extrabold text-white shadow-sm">
@@ -103,7 +103,7 @@ export default function Navbar({ city, setCity }) {
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5">
           {/* Expandable Search */}
           <div ref={boxRef} className="relative">
             {searchOpen ? (
@@ -221,7 +221,7 @@ export default function Navbar({ city, setCity }) {
           ) : (
             <Link
               to="/login"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 sm:px-4 sm:text-sm"
             >
               <LogIn className="h-4 w-4 shrink-0" />
               Login

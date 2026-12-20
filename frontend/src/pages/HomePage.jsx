@@ -111,8 +111,8 @@ export default function HomePage({ city }) {
           </div>
 
           {/* Right Visual Showcase (Layered Laptop & Phone Mockup) */}
-          <div className="relative flex items-center justify-center lg:col-span-6">
-            <div className="relative flex items-end justify-center gap-4">
+          <div className="relative flex items-center justify-center overflow-hidden lg:col-span-6">
+            <div className="relative flex origin-center scale-[0.86] items-end justify-center gap-4 sm:scale-100">
               {/* Sleek Phone Mockup */}
               <div className="relative z-10 -mr-10 mb-1 flex h-56 w-28 flex-col justify-between rounded-3xl border-[4px] border-slate-800 bg-gradient-to-br from-indigo-500 via-blue-600 to-violet-600 p-2.5 shadow-2xl sm:h-64 sm:w-32">
                 <div className="mx-auto h-2 w-10 rounded-full bg-slate-900/80" />
