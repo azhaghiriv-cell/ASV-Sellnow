@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
   Clock,
+  Download,
   IndianRupee,
   KeyRound,
   Laptop,
@@ -224,7 +225,55 @@ export default function AdminPage() {
     const matchesStatus = statusFilter === 'ALL' || o.status === statusFilter;
     const q = search.trim().toLowerCase();
     if (!q) return matchesStatus;
-    if (!isAdminAuthenticated) {
+    const handleExportCsv = () => {
+    const escapeCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const headers = [
+      'Order Code',
+      'Status',
+      'Brand',
+      'Model',
+      'Variant',
+      'IMEI',
+      'Customer Name',
+      'Phone',
+      'City',
+      'Pincode',
+      'Pickup Slot',
+      'Payout Method',
+      'Payout Account',
+      'Offer Price',
+      'Assigned Employee',
+      'Created At',
+    ];
+    const rows = filteredOrders.map((o) => [
+      o.orderCode,
+      o.status,
+      o.brandName,
+      o.modelName,
+      o.variantLabel,
+      o.deviceDetails?.imei || '',
+      o.customer?.name || '',
+      o.customer?.phone || '',
+      o.city || '',
+      o.customer?.pincode || '',
+      o.customer?.pickupSlot || '',
+      o.customer?.payoutMethod || '',
+      o.customer?.payoutAccount || '',
+      o.pricing?.finalPrice || 0,
+      o.assignedEmployee?.name || '',
+      o.createdAt || '',
+    ]);
+    const csv = [headers, ...rows].map((r) => r.map(escapeCell).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `asv-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  if (!isAdminAuthenticated) {
     return (
       <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-14 sm:px-6">
         <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-8">
@@ -292,6 +341,54 @@ export default function AdminPage() {
         o.city?.toLowerCase().includes(q))
     );
   });
+
+  const handleExportCsv = () => {
+    const escapeCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const headers = [
+      'Order Code',
+      'Status',
+      'Brand',
+      'Model',
+      'Variant',
+      'IMEI',
+      'Customer Name',
+      'Phone',
+      'City',
+      'Pincode',
+      'Pickup Slot',
+      'Payout Method',
+      'Payout Account',
+      'Offer Price',
+      'Assigned Employee',
+      'Created At',
+    ];
+    const rows = filteredOrders.map((o) => [
+      o.orderCode,
+      o.status,
+      o.brandName,
+      o.modelName,
+      o.variantLabel,
+      o.deviceDetails?.imei || '',
+      o.customer?.name || '',
+      o.customer?.phone || '',
+      o.city || '',
+      o.customer?.pincode || '',
+      o.customer?.pickupSlot || '',
+      o.customer?.payoutMethod || '',
+      o.customer?.payoutAccount || '',
+      o.pricing?.finalPrice || 0,
+      o.assignedEmployee?.name || '',
+      o.createdAt || '',
+    ]);
+    const csv = [headers, ...rows].map((r) => r.map(escapeCell).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `asv-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   if (!isAdminAuthenticated) {
     return (
@@ -366,6 +463,15 @@ export default function AdminPage() {
           </p>
         </div>
         <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={filteredOrders.length === 0}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-700 shadow-xs transition hover:bg-emerald-100 disabled:opacity-40"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export CSV
+          </button>
           <button
             type="button"
             onClick={loadData}
@@ -662,6 +768,11 @@ export default function AdminPage() {
                       <p className="mt-0.5 text-[11px] text-slate-400">
                         Slot: {o.customer?.pickupSlot}
                       </p>
+                      {o.customer?.payoutAccount && (
+                        <p className="mt-0.5 text-[11px] font-medium text-indigo-600">
+                          {o.customer.payoutMethod}: {o.customer.payoutAccount}
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-4 align-top">
                       <select

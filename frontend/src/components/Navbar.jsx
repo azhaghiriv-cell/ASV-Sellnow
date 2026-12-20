@@ -5,6 +5,7 @@ import {
   LogIn,
   LogOut,
   MapPin,
+  Menu,
   PackageCheck,
   PlayCircle,
   Search,
@@ -24,6 +25,7 @@ export default function Navbar({ city, setCity }) {
   const [results, setResults] = useState([]);
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const boxRef = useRef(null);
 
@@ -238,8 +240,85 @@ export default function Navbar({ city, setCity }) {
               Login
             </Link>
           )}
+
+          {/* Mobile Hamburger Button */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label="Toggle navigation menu"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:bg-slate-100 lg:hidden"
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <nav className="border-t border-slate-200 bg-white px-4 py-3 lg:hidden">
+          <div className="flex flex-col gap-1.5">
+            <Link
+              to="/sell/sell-old-phone"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 rounded-xl bg-blue-50 px-3.5 py-2.5 text-sm font-semibold text-blue-700"
+            >
+              <Tag className="h-4 w-4" />
+              Sell a Device
+            </Link>
+            <a
+              href="/#how-it-works"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              <PlayCircle className="h-4 w-4 text-slate-500" />
+              How It Works
+            </a>
+            <Link
+              to="/orders"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              <PackageCheck className="h-4 w-4 text-slate-500" />
+              My Orders
+            </Link>
+            <Link
+              to="/admin"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-indigo-600 hover:bg-indigo-50"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              Admin Panel
+            </Link>
+            <a
+              href="/#popular-brands"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              <HelpCircle className="h-4 w-4 text-slate-500" />
+              Popular Brands
+            </a>
+            {isAuthenticated && (
+              <div className="mt-1 flex items-center justify-between border-t border-slate-100 pt-2">
+                <span className="flex items-center gap-1.5 px-2 text-xs font-bold text-blue-700">
+                  <User className="h-3.5 w-3.5" />
+                  {user.name || `+91 ${user.phone}`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    logout();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Logout
+                </button>
+              </div>
+            )}
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

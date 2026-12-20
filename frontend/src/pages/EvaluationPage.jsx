@@ -93,6 +93,7 @@ export default function EvaluationPage({ city }) {
   const [pincode, setPincode] = useState('');
   const [pickupSlot, setPickupSlot] = useState('Tomorrow, 10:00 AM - 1:00 PM');
   const [payoutMethod, setPayoutMethod] = useState('UPI');
+  const [payoutAccount, setPayoutAccount] = useState('');
   const [imei, setImei] = useState('');
   const [photoUrl, setPhotoUrl] = useState('');
   const [orderCreated, setOrderCreated] = useState(null);
@@ -281,6 +282,7 @@ export default function EvaluationPage({ city }) {
           pincode,
           pickupSlot,
           payoutMethod,
+          payoutAccount: payoutAccount.trim(),
         },
         deviceDetails: {
           imei,
@@ -492,6 +494,18 @@ export default function EvaluationPage({ city }) {
                       <option value="Bank Transfer">IMPS / Bank Transfer</option>
                     </select>
                   </div>
+                  <input
+                    required
+                    type="text"
+                    value={payoutAccount}
+                    onChange={(e) => setPayoutAccount(e.target.value)}
+                    placeholder={
+                      payoutMethod === 'UPI'
+                        ? 'Enter UPI ID (e.g. yourname@okicici)'
+                        : 'Enter Bank Account No & IFSC (e.g. 1234567890 / SBIN0001234)'
+                    }
+                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+                  />
                   <div className="grid gap-4 sm:grid-cols-2">
                     <input
                       type="text"

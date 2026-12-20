@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   Calendar,
   CheckCircle2,
+  Download,
   KeyRound,
   LogIn,
   MapPin,
@@ -54,7 +55,49 @@ export default function OrdersPage() {
   };
 
   useEffect(() => {
-    if (!isAuthenticated) {
+    const handleDownloadReceipt = (order) => {
+    const html = `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>ASV Mobiles Receipt - ${order.orderCode}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; padding: 32px; max-width: 680px; margin: auto; }
+    h1 { font-size: 22px; margin: 0 0 4px; color: #1d4ed8; }
+    .meta { color: #64748b; font-size: 13px; margin-bottom: 24px; }
+    .card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .row { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-bottom: 1px solid #f1f5f9; }
+    .row:last-child { border-bottom: none; }
+    .total { font-size: 18px; font-weight: 800; color: #047857; }
+  </style>
+</head>
+<body>
+  <h1>ASV Mobiles — Pickup Order Receipt</h1>
+  <div class="meta">Order Code: <strong>${order.orderCode}</strong> · Status: <strong>${order.status}</strong> · Date: ${order.createdAt ? new Date(order.createdAt).toLocaleString('en-IN') : ''}</div>
+  <div class="card">
+    <div class="row"><span>Device</span><strong>${order.brandName || ''} ${order.modelName} (${order.variantLabel})</strong></div>
+    ${order.deviceDetails?.imei ? `<div class="row"><span>IMEI / Serial</span><strong>${order.deviceDetails.imei}</strong></div>` : ''}
+    <div class="row"><span>Customer</span><strong>${order.customer?.name || ''} (+91 ${order.customer?.phone || ''})</strong></div>
+    <div class="row"><span>Pickup Address</span><span>${order.customer?.address || ''}, ${order.city || ''} - ${order.customer?.pincode || ''}</span></div>
+    <div class="row"><span>Pickup Slot</span><span>${order.customer?.pickupSlot || ''}</span></div>
+    <div class="row"><span>Payout Method</span><span>${order.customer?.payoutMethod || ''}${order.customer?.payoutAccount ? ` (${order.customer.payoutAccount})` : ''}</span></div>
+  </div>
+  <div class="card">
+    <div class="row"><span>Base Maximum Value</span><span>₹ ${(order.pricing?.baseMaxPrice || 0).toLocaleString('en-IN')}</span></div>
+    <div class="row"><span>Final Resale Offer</span><span class="total">₹ ${(order.pricing?.finalPrice || 0).toLocaleString('en-IN')}</span></div>
+  </div>
+</body>
+</html>`;
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ASV-Receipt-${order.orderCode}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  if (!isAuthenticated) {
       setOrders([]);
       return;
     }
@@ -89,6 +132,48 @@ export default function OrdersPage() {
     } finally {
       setBusyCode('');
     }
+  };
+
+  const handleDownloadReceipt = (order) => {
+    const html = `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>ASV Mobiles Receipt - ${order.orderCode}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; padding: 32px; max-width: 680px; margin: auto; }
+    h1 { font-size: 22px; margin: 0 0 4px; color: #1d4ed8; }
+    .meta { color: #64748b; font-size: 13px; margin-bottom: 24px; }
+    .card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .row { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-bottom: 1px solid #f1f5f9; }
+    .row:last-child { border-bottom: none; }
+    .total { font-size: 18px; font-weight: 800; color: #047857; }
+  </style>
+</head>
+<body>
+  <h1>ASV Mobiles — Pickup Order Receipt</h1>
+  <div class="meta">Order Code: <strong>${order.orderCode}</strong> · Status: <strong>${order.status}</strong> · Date: ${order.createdAt ? new Date(order.createdAt).toLocaleString('en-IN') : ''}</div>
+  <div class="card">
+    <div class="row"><span>Device</span><strong>${order.brandName || ''} ${order.modelName} (${order.variantLabel})</strong></div>
+    ${order.deviceDetails?.imei ? `<div class="row"><span>IMEI / Serial</span><strong>${order.deviceDetails.imei}</strong></div>` : ''}
+    <div class="row"><span>Customer</span><strong>${order.customer?.name || ''} (+91 ${order.customer?.phone || ''})</strong></div>
+    <div class="row"><span>Pickup Address</span><span>${order.customer?.address || ''}, ${order.city || ''} - ${order.customer?.pincode || ''}</span></div>
+    <div class="row"><span>Pickup Slot</span><span>${order.customer?.pickupSlot || ''}</span></div>
+    <div class="row"><span>Payout Method</span><span>${order.customer?.payoutMethod || ''}${order.customer?.payoutAccount ? ` (${order.customer.payoutAccount})` : ''}</span></div>
+  </div>
+  <div class="card">
+    <div class="row"><span>Base Maximum Value</span><span>₹ ${(order.pricing?.baseMaxPrice || 0).toLocaleString('en-IN')}</span></div>
+    <div class="row"><span>Final Resale Offer</span><span class="total">₹ ${(order.pricing?.finalPrice || 0).toLocaleString('en-IN')}</span></div>
+  </div>
+</body>
+</html>`;
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ASV-Receipt-${order.orderCode}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   if (!isAuthenticated) {
@@ -218,11 +303,20 @@ export default function OrdersPage() {
 
                   <div className="text-left sm:text-right">
                     <p className="text-xs text-slate-500">
-                      Locked Offer ({o.customer?.payoutMethod})
+                      Locked Offer ({o.customer?.payoutMethod}
+                      {o.customer?.payoutAccount ? ` · ${o.customer.payoutAccount}` : ''})
                     </p>
                     <p className="text-2xl font-extrabold text-emerald-600">
                       ₹ {o.pricing?.finalPrice?.toLocaleString('en-IN')}
                     </p>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadReceipt(o)}
+                      className="mt-1.5 inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100"
+                    >
+                      <Download className="h-3 w-3" />
+                      Download Receipt
+                    </button>
                   </div>
                 </div>
 

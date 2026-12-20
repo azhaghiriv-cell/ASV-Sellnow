@@ -31,6 +31,7 @@ const pickupOrderSchema = new mongoose.Schema(
       pincode: { type: String, required: true },
       pickupSlot: { type: String, required: true },
       payoutMethod: { type: String, enum: ['UPI', 'Bank Transfer'], default: 'UPI' },
+      payoutAccount: { type: String, default: '' },
     },
     deviceDetails: {
       imei: { type: String, default: '' },
