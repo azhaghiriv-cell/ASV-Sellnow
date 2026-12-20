@@ -14,7 +14,11 @@ import AdminPage from './pages/AdminPage';
 import LoginPage from './pages/LoginPage';
 
 export default function App() {
-  const [city, setCity] = useState('Chennai');
+  const [city, setCityState] = useState(() => localStorage.getItem('asv_city') || 'Chennai');
+  const setCity = (nextCity) => {
+    localStorage.setItem('asv_city', nextCity);
+    setCityState(nextCity);
+  };
 
   return (
     <AuthProvider>
@@ -24,7 +28,7 @@ export default function App() {
           <main className="flex-1">
             <Routes>
               <Route path="/" element={<HomePage city={city} />} />
-              <Route path="/login" element={<LoginPage />} />
+              <Route path="/login" element={<LoginPage city={city} setCity={setCity} />} />
               <Route path="/sell/:categorySlug" element={<BrandListPage />} />
               <Route path="/sell/:categorySlug/:brandSlug" element={<ModelListPage />} />
               <Route

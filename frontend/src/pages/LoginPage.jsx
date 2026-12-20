@@ -3,8 +3,9 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, KeyRound, Phone, ShieldCheck, Smartphone, User } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import LocationPicker from '../components/LocationPicker';
 
-export default function LoginPage() {
+export default function LoginPage({ city = 'Chennai', setCity }) {
   const { isAuthenticated, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -115,6 +116,15 @@ export default function LoginPage() {
               </div>
             </div>
 
+            {setCity && (
+              <div>
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Your Location (Tamil Nadu)
+                </label>
+                <LocationPicker city={city} setCity={setCity} variant="full" />
+              </div>
+            )}
+
             {error && (
               <p className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600">
                 {error}
@@ -161,6 +171,15 @@ export default function LoginPage() {
                 />
               </div>
             </div>
+
+            {setCity && (
+              <div>
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Your Location (Tamil Nadu)
+                </label>
+                <LocationPicker city={city} setCity={setCity} variant="full" />
+              </div>
+            )}
 
             {error && (
               <p className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600">
