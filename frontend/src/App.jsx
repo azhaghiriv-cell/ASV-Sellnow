@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
@@ -9,33 +10,37 @@ import VariantPage from './pages/VariantPage';
 import EvaluationPage from './pages/EvaluationPage';
 import OrdersPage from './pages/OrdersPage';
 import AdminPage from './pages/AdminPage';
+import LoginPage from './pages/LoginPage';
 
 export default function App() {
   const [city, setCity] = useState('Chennai');
 
   return (
-    <BrowserRouter>
-      <div className="flex min-h-screen flex-col bg-slate-50">
-        <Navbar city={city} setCity={setCity} />
-        <main className="flex-1">
-          <Routes>
-            <Route path="/" element={<HomePage city={city} />} />
-            <Route path="/sell/:categorySlug" element={<BrandListPage />} />
-            <Route path="/sell/:categorySlug/:brandSlug" element={<ModelListPage />} />
-            <Route
-              path="/sell/:categorySlug/:brandSlug/:modelSlug"
-              element={<VariantPage city={city} />}
-            />
-            <Route
-              path="/sell/:categorySlug/:brandSlug/:modelSlug/evaluate"
-              element={<EvaluationPage city={city} />}
-            />
-            <Route path="/orders" element={<OrdersPage />} />
-            <Route path="/admin" element={<AdminPage />} />
-          </Routes>
-        </main>
-        <Footer city={city} />
-      </div>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <div className="flex min-h-screen flex-col bg-slate-50">
+          <Navbar city={city} setCity={setCity} />
+          <main className="flex-1">
+            <Routes>
+              <Route path="/" element={<HomePage city={city} />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/sell/:categorySlug" element={<BrandListPage />} />
+              <Route path="/sell/:categorySlug/:brandSlug" element={<ModelListPage />} />
+              <Route
+                path="/sell/:categorySlug/:brandSlug/:modelSlug"
+                element={<VariantPage city={city} />}
+              />
+              <Route
+                path="/sell/:categorySlug/:brandSlug/:modelSlug/evaluate"
+                element={<EvaluationPage city={city} />}
+              />
+              <Route path="/orders" element={<OrdersPage />} />
+              <Route path="/admin" element={<AdminPage />} />
+            </Routes>
+          </main>
+          <Footer city={city} />
+        </div>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

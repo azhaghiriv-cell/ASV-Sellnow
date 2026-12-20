@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   HelpCircle,
+  LogIn,
+  LogOut,
   MapPin,
   PackageCheck,
   PlayCircle,
@@ -12,10 +14,12 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 
 const CITIES = ['Chennai', 'Coimbatore', 'Madurai', 'Bengaluru', 'Hyderabad', 'Mumbai', 'Delhi'];
 
 export default function Navbar({ city, setCity }) {
+  const { user, isAuthenticated, logout } = useAuth();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [open, setOpen] = useState(false);
@@ -200,14 +204,40 @@ export default function Navbar({ city, setCity }) {
             </select>
           </div>
 
-          {/* Track / Sign In CTA */}
+          {/* Track / Auth CTA */}
           <Link
             to="/orders"
-            className="hidden items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 sm:inline-flex"
+            className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 sm:inline-flex"
           >
-            <User className="h-4 w-4" />
+            <PackageCheck className="h-4 w-4 text-slate-500" />
             My Orders
           </Link>
+
+          {isAuthenticated ? (
+            <div className="flex items-center gap-2">
+              <span className="hidden items-center gap-1.5 rounded-xl bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700 sm:inline-flex">
+                <User className="h-3.5 w-3.5" />
+                {user.name || `+91 ${user.phone}`}
+              </span>
+              <button
+                type="button"
+                onClick={logout}
+                title="Logout"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Logout</span>
+              </button>
+            </div>
+          ) : (
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+            >
+              <LogIn className="h-4 w-4" />
+              Login
+            </Link>
+          )}
         </div>
       </div>
     </header>

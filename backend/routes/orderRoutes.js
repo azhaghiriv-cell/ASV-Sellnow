@@ -42,9 +42,10 @@ router.post('/auth/send-otp', (req, res) => {
 });
 
 router.post('/auth/verify-otp', (req, res) => {
-  const { phone, otp } = req.body;
+  const { phone, otp, name } = req.body;
   const normalizedPhone = String(phone || '').trim();
   const normalizedOtp = String(otp || '').trim();
+  const normalizedName = String(name || '').trim();
   const record = otpStore.get(normalizedPhone);
 
   if (!record || record.otp !== normalizedOtp || Date.now() > record.expiresAt) {
@@ -55,13 +56,14 @@ router.post('/auth/verify-otp', (req, res) => {
   const otpToken = crypto.randomBytes(16).toString('hex');
   verifiedTokens.set(otpToken, {
     phone: normalizedPhone,
+    name: normalizedName,
     expiresAt: Date.now() + 30 * 60 * 1000,
   });
 
   res.json({
     success: true,
     otpToken,
-    user: { phone: normalizedPhone },
+    user: { phone: normalizedPhone, name: normalizedName },
   });
 });
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -13,6 +13,7 @@ import {
   Cpu,
   FileText,
   Lock,
+  LogIn,
   Plug,
   ShieldCheck,
   Smartphone,
@@ -21,6 +22,7 @@ import {
   Wifi,
 } from 'lucide-react';
 import { api } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 
 const ISSUE_ICON_MAP = {
   battery: BatteryWarning,
@@ -58,6 +60,9 @@ export default function EvaluationPage({ city }) {
   const [searchParams] = useSearchParams();
   const variantSlug = searchParams.get('variant');
   const navigate = useNavigate();
+  const location = useLocation();
+  const { user, isAuthenticated } = useAuth();
+  const draftKey = `eval_draft_${categorySlug}_${brandSlug}_${modelSlug}_${variantSlug || 'default'}`;
 
   const [model, setModel] = useState(null);
   const [rules, setRules] = useState(null);
@@ -112,9 +117,38 @@ export default function EvaluationPage({ city }) {
           defaultPhysical[g.id] = g.options[0].id;
         });
         setPhysical(defaultPhysical);
+
+        try {
+          const savedRaw = sessionStorage.getItem(draftKey);
+          if (savedRaw) {
+            const saved = JSON.parse(savedRaw);
+            if (saved.screening) setScreening(saved.screening);
+            if (saved.warrantyTier) setWarrantyTier(saved.warrantyTier);
+            if (saved.physical) setPhysical(saved.physical);
+            if (saved.hardwareIssues) setHardwareIssues(saved.hardwareIssues);
+            if (saved.accessories) setAccessories(saved.accessories);
+            if (saved.quoteResult) setQuoteResult(saved.quoteResult);
+          }
+        } catch {
+          // Ignore malformed draft
+        }
       })
       .finally(() => setLoading(false));
-  }, [categorySlug, brandSlug, modelSlug]);
+  }, [categorySlug, brandSlug, modelSlug, draftKey]);
+
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      setPhone(user.phone);
+      setOtpToken(user.otpToken);
+      setUnlocked(true);
+      if (user.name && !customerName) {
+        setCustomerName(user.name);
+      }
+    } else {
+      setOtpToken('');
+      setUnlocked(false);
+    }
+  }, [isAuthenticated, user]);
 
   if (loading || !model || !rules) {
     return (
@@ -154,12 +188,31 @@ export default function EvaluationPage({ city }) {
         accessories,
       });
       setQuoteResult(res);
-      if (!unlocked) {
-        setShowOtpModal(true);
+      if (isAuthenticated) {
+        setUnlocked(true);
       }
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleProceedToLogin = () => {
+    try {
+      sessionStorage.setItem(
+        draftKey,
+        JSON.stringify({
+          screening,
+          warrantyTier,
+          physical,
+          hardwareIssues,
+          accessories,
+          quoteResult,
+        })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+    navigate('/login', { state: { from: location } });
   };
 
   const handleSendOtp = async (e) => {
@@ -217,6 +270,11 @@ export default function EvaluationPage({ city }) {
         },
       });
       setOrderCreated(order);
+      try {
+        sessionStorage.removeItem(draftKey);
+      } catch {
+        // Ignore storage errors
+      }
     } catch (err) {
       setOrderError(err.message);
     } finally {
@@ -301,12 +359,12 @@ export default function EvaluationPage({ city }) {
       <div className="grid gap-8 lg:grid-cols-12">
         {/* Left Main Wizard / Final Quote */}
         <div className="space-y-6 lg:col-span-8">
-          {unlocked && quoteResult ? (
+          {quoteResult ? (
             <div className="space-y-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
-                    <Sparkles className="h-3.5 w-3.5" /> Exact Price Unlocked
+                    <Sparkles className="h-3.5 w-3.5" /> Exact Price Calculated
                   </span>
                   <h2 className="mt-2 text-3xl font-extrabold text-slate-900">
                     ₹ {quoteResult.pricing.finalPrice.toLocaleString('en-IN')}
@@ -317,8 +375,12 @@ export default function EvaluationPage({ city }) {
                 </div>
                 <button
                   onClick={() => {
-                    setUnlocked(false);
                     setQuoteResult(null);
+                    try {
+                      sessionStorage.removeItem(draftKey);
+                    } catch {
+                      // Ignore storage errors
+                    }
                   }}
                   className="text-xs font-semibold text-indigo-600 hover:underline"
                 >
@@ -361,69 +423,92 @@ export default function EvaluationPage({ city }) {
                 </div>
               </div>
 
-              {/* Pickup Booking Form */}
-              <form onSubmit={handleBookPickup} className="space-y-4">
-                <h3 className="text-lg font-bold text-slate-900">
-                  Schedule Free Doorstep Pickup
-                </h3>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <input
+              {/* Pickup Booking Form or Login Gate */}
+              {isAuthenticated ? (
+                <form onSubmit={handleBookPickup} className="space-y-4">
+                  <h3 className="text-lg font-bold text-slate-900">
+                    Schedule Free Doorstep Pickup
+                  </h3>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <input
+                      required
+                      type="text"
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      placeholder="Full Name"
+                      className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+                    />
+                    <input
+                      required
+                      type="text"
+                      value={pincode}
+                      onChange={(e) => setPincode(e.target.value)}
+                      placeholder="6-digit Pincode"
+                      className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                  <textarea
                     required
-                    type="text"
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="Full Name"
-                    className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+                    rows={2}
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="House No, Street, Landmark..."
+                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
                   />
-                  <input
-                    required
-                    type="text"
-                    value={pincode}
-                    onChange={(e) => setPincode(e.target.value)}
-                    placeholder="6-digit Pincode"
-                    className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
-                  />
-                </div>
-                <textarea
-                  required
-                  rows={2}
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="House No, Street, Landmark..."
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
-                />
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <select
-                    value={pickupSlot}
-                    onChange={(e) => setPickupSlot(e.target.value)}
-                    className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <select
+                      value={pickupSlot}
+                      onChange={(e) => setPickupSlot(e.target.value)}
+                      className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+                    >
+                      <option>Tomorrow, 10:00 AM - 1:00 PM</option>
+                      <option>Tomorrow, 2:00 PM - 5:00 PM</option>
+                      <option>Tomorrow, 5:00 PM - 8:00 PM</option>
+                    </select>
+                    <select
+                      value={payoutMethod}
+                      onChange={(e) => setPayoutMethod(e.target.value)}
+                      className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+                    >
+                      <option value="UPI">Instant UPI Transfer</option>
+                      <option value="Bank Transfer">IMPS / Bank Transfer</option>
+                    </select>
+                  </div>
+                  {orderError && (
+                    <p className="rounded-xl bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-600">
+                      {orderError}
+                    </p>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full rounded-xl bg-emerald-600 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-emerald-500 disabled:opacity-50"
                   >
-                    <option>Tomorrow, 10:00 AM - 1:00 PM</option>
-                    <option>Tomorrow, 2:00 PM - 5:00 PM</option>
-                    <option>Tomorrow, 5:00 PM - 8:00 PM</option>
-                  </select>
-                  <select
-                    value={payoutMethod}
-                    onChange={(e) => setPayoutMethod(e.target.value)}
-                    className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
-                  >
-                    <option value="UPI">Instant UPI Transfer</option>
-                    <option value="Bank Transfer">IMPS / Bank Transfer</option>
-                  </select>
-                </div>
-                {orderError && (
-                  <p className="rounded-xl bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-600">
-                    {orderError}
+                    {submitting ? 'Confirming Order...' : 'Confirm & Place Order'}
+                  </button>
+                </form>
+              ) : (
+                <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-6 text-center">
+                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white">
+                    <LogIn className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-lg font-extrabold text-slate-900">
+                    Login / Sign Up to Book Pickup
+                  </h3>
+                  <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
+                    Your quote is locked! Sign in or create an account with your mobile number to
+                    schedule your free doorstep pickup.
                   </p>
-                )}
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full rounded-xl bg-emerald-600 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-emerald-500 disabled:opacity-50"
-                >
-                  {submitting ? 'Confirming Order...' : 'Confirm & Place Order'}
-                </button>
-              </form>
+                  <button
+                    type="button"
+                    onClick={handleProceedToLogin}
+                    className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700"
+                  >
+                    <LogIn className="h-4 w-4" />
+                    Login / Sign Up to Continue
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -774,10 +859,10 @@ export default function EvaluationPage({ city }) {
 
             <div className="mt-5 rounded-2xl bg-slate-50 p-4 text-center">
               <p className="text-xs font-medium text-slate-500">
-                {unlocked && quoteResult ? 'Your Exact Offer' : 'Exact Offer (Locked)'}
+                {quoteResult ? 'Your Exact Offer' : 'Exact Offer'}
               </p>
               <p className="mt-1 text-2xl font-extrabold text-slate-900">
-                {unlocked && quoteResult
+                {quoteResult
                   ? `₹ ${quoteResult.pricing.finalPrice.toLocaleString('en-IN')}`
                   : '₹ XX,XXX'}
               </p>

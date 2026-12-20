@@ -32,8 +32,8 @@ export const api = {
     request('/evaluation/calculate', { method: 'POST', body: JSON.stringify(payload) }),
   sendOtp: (phone) =>
     request('/auth/send-otp', { method: 'POST', body: JSON.stringify({ phone }) }),
-  verifyOtp: (phone, otp) =>
-    request('/auth/verify-otp', { method: 'POST', body: JSON.stringify({ phone, otp }) }),
+  verifyOtp: (phone, otp, name = '') =>
+    request('/auth/verify-otp', { method: 'POST', body: JSON.stringify({ phone, otp, name }) }),
   createOrder: (payload) =>
     request('/orders', { method: 'POST', body: JSON.stringify(payload) }),
   getOrders: () => request('/orders'),
