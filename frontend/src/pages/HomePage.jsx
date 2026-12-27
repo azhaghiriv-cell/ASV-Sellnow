@@ -57,7 +57,7 @@ export default function HomePage({ city }) {
   return (
     <div className="space-y-12 bg-[#F1F7E8] pb-16">
       {/* Hero Section (Soft Mint-Cream, Lime-Olive & Charcoal Aesthetic) */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#F6FBF0] via-[#EAF4DC] to-[#D9EBBF] py-12 sm:py-16">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#F6FBF0] via-[#EAF4DC] to-[#D9EBBF] py-12 dark:from-[#0D110E] dark:via-[#131915] dark:to-[#1B2518] sm:py-16">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-6">
             <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-[#141816] sm:text-5xl">

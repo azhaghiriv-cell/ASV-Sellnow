@@ -252,7 +252,7 @@ export default function ProfilePage({ city, setCity }) {
               Choose between Light Mode and Dark Mode across the entire app.
             </p>
           </div>
-          <span className="rounded-full bg-[#E5F0D2] px-3 py-1 text-xs font-bold text-[#3D5718]">
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-[#E5F0D2] px-3 py-1 text-xs font-bold text-[#3D5718]">
             {theme === 'dark' ? 'Dark Mode' : 'Light Mode'}
           </span>
         </div>
@@ -342,7 +342,7 @@ export default function ProfilePage({ city, setCity }) {
                     setInfoError('');
                     setInfoSuccess('');
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#141816] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#242B26]"
+                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#141816] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#242B26]"
                 >
                   <Pencil className="h-3.5 w-3.5 text-[#97C353]" />
                   Edit Info

@@ -26,7 +26,7 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
         <BrowserRouter>
-          <div className="flex min-h-screen flex-col overflow-x-hidden bg-gradient-to-br from-[#F3F8EB] via-[#E8F2D8] to-[#F1F7E8] pt-16 pb-24">
+          <div className="flex min-h-screen flex-col overflow-x-hidden bg-gradient-to-br from-[#F3F8EB] via-[#E8F2D8] to-[#F1F7E8] pt-16 pb-24 dark:from-[#0D110E] dark:via-[#121714] dark:to-[#171E19]">
             <Navbar city={city} setCity={setCity} />
             <main className="flex-1">
               <Routes>
