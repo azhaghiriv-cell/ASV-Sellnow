@@ -4,8 +4,8 @@ const THEME_STORAGE_KEY = 'asv_theme';
 const ACCENT_STORAGE_KEY = 'asv_accent';
 
 export const ACCENT_OPTIONS = [
+  { id: 'blue', label: 'Ocean Blue', swatch: '#3B82F6', hint: 'Default blue' },
   { id: 'lime', label: 'Lime Green', swatch: '#97C353', hint: 'Fresh olive' },
-  { id: 'blue', label: 'Ocean Blue', swatch: '#3B82F6', hint: 'Crisp blue' },
   { id: 'gold', label: 'Golden Yellow', swatch: '#FACC15', hint: 'Warm gold' },
   { id: 'orange', label: 'Sunset Orange', swatch: '#F97316', hint: 'Bold orange' },
 ];

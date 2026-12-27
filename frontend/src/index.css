@@ -2,39 +2,6 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ===== Dynamic Accent Color Palettes (Default: Ocean Blue) ===== */
-[data-accent="lime"] {
-  --accent: #97c353;
-  --accent-bright: #a4cf5e;
-  --accent-mid: #84b040;
-  --accent-deep: #6b942d;
-  --accent-darker: #557722;
-  --accent-darkest: #3d5718;
-  --accent-on: #141816;
-  --accent-soft: #f6faf0;
-  --accent-wash: #f2f8e9;
-  --accent-tint: #e5f0d2;
-  --accent-border: #cbe0a5;
-  --accent-border-soft: #dfecc7;
-  --accent-dark-bg: #1d271a;
-  --accent-dark-tint: #24331d;
-  --accent-dark-text: #b9e075;
-  --accent-dark-border: rgba(151, 195, 83, 0.28);
-  --accent-glow: rgba(151, 195, 83, 0.35);
-  --accent-glow-soft: rgba(151, 195, 83, 0.22);
-  --surface-dark: #141816;
-  --surface-dark-2: #19201c;
-  --surface-dark-3: #1f2722;
-  --surface-dark-border: #2a332d;
-  --surface-dark-muted: #b7c7a3;
-  --dark-bg-1: #0d110e;
-  --dark-bg-2: #121714;
-  --dark-bg-3: #171e19;
-  --dark-header-bg: rgba(18, 23, 20, 0.92);
-  --bg-grad-1: #f3f8eb;
-  --bg-grad-2: #e8f2d8;
-  --bg-grad-3: #f1f7e8;
-}
-
 :root,
 [data-accent="blue"] {
   --accent: #3b82f6;
@@ -67,6 +34,39 @@
   --bg-grad-1: #eff6ff;
   --bg-grad-2: #e0eeff;
   --bg-grad-3: #f3f8ff;
+}
+
+[data-accent="lime"] {
+  --accent: #97c353;
+  --accent-bright: #a4cf5e;
+  --accent-mid: #84b040;
+  --accent-deep: #6b942d;
+  --accent-darker: #557722;
+  --accent-darkest: #3d5718;
+  --accent-on: #141816;
+  --accent-soft: #f6faf0;
+  --accent-wash: #f2f8e9;
+  --accent-tint: #e5f0d2;
+  --accent-border: #cbe0a5;
+  --accent-border-soft: #dfecc7;
+  --accent-dark-bg: #1d271a;
+  --accent-dark-tint: #24331d;
+  --accent-dark-text: #b9e075;
+  --accent-dark-border: rgba(151, 195, 83, 0.28);
+  --accent-glow: rgba(151, 195, 83, 0.35);
+  --accent-glow-soft: rgba(151, 195, 83, 0.22);
+  --surface-dark: #141816;
+  --surface-dark-2: #19201c;
+  --surface-dark-3: #1f2722;
+  --surface-dark-border: #2a332d;
+  --surface-dark-muted: #b7c7a3;
+  --dark-bg-1: #0d110e;
+  --dark-bg-2: #121714;
+  --dark-bg-3: #171e19;
+  --dark-header-bg: rgba(18, 23, 20, 0.92);
+  --bg-grad-1: #f3f8eb;
+  --bg-grad-2: #e8f2d8;
+  --bg-grad-3: #f1f7e8;
 }
 
 [data-accent="gold"] {
