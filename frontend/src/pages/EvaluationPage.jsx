@@ -61,7 +61,7 @@ export default function EvaluationPage({ city }) {
   const variantSlug = searchParams.get('variant');
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, savedLocations, defaultLocation } = useAuth();
   const draftKey = `eval_draft_${categorySlug}_${brandSlug}_${modelSlug}_${variantSlug || 'default'}`;
 
   const [model, setModel] = useState(null);
@@ -91,6 +91,8 @@ export default function EvaluationPage({ city }) {
   const [customerName, setCustomerName] = useState('');
   const [address, setAddress] = useState('');
   const [pincode, setPincode] = useState('');
+  const [pickupCity, setPickupCity] = useState(city || 'Chennai');
+  const [selectedLocationId, setSelectedLocationId] = useState('');
   const [pickupSlot, setPickupSlot] = useState('Tomorrow, 10:00 AM - 1:00 PM');
   const [payoutMethod, setPayoutMethod] = useState('UPI');
   const [payoutAccount, setPayoutAccount] = useState('');
@@ -147,11 +149,17 @@ export default function EvaluationPage({ city }) {
       if (user.name && !customerName) {
         setCustomerName(user.name);
       }
+      if (defaultLocation && !address && !pincode) {
+        setAddress(defaultLocation.address || '');
+        setPincode(defaultLocation.pincode || '');
+        setPickupCity(defaultLocation.city || city || 'Chennai');
+        setSelectedLocationId(defaultLocation.id);
+      }
     } else {
       setOtpToken('');
       setUnlocked(false);
     }
-  }, [isAuthenticated, user]);
+  }, [isAuthenticated, user, defaultLocation]);
 
   if (loading || !model || !rules) {
     return (
@@ -266,7 +274,7 @@ export default function EvaluationPage({ city }) {
         brandSlug,
         modelSlug,
         variantSlug: activeVariant.slug,
-        city,
+        city: pickupCity || city,
         otpToken,
         evaluation: {
           screening,
@@ -446,9 +454,51 @@ export default function EvaluationPage({ city }) {
               {/* Pickup Booking Form or Login Gate */}
               {isAuthenticated ? (
                 <form onSubmit={handleBookPickup} className="space-y-4">
-                  <h3 className="text-lg font-bold text-slate-900">
-                    Schedule Free Doorstep Pickup
-                  </h3>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-lg font-bold text-slate-900">
+                      Schedule Free Doorstep Pickup
+                    </h3>
+                    <Link
+                      to="/profile"
+                      className="text-xs font-bold text-[#557722] hover:underline"
+                    >
+                      {savedLocations.length > 0 ? 'Manage Saved Locations →' : '+ Save Location in Profile'}
+                    </Link>
+                  </div>
+
+                  {savedLocations.length > 0 && (
+                    <div className="space-y-2 rounded-2xl border border-[#CBE0A5] bg-[#F2F8E9] p-3">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#3D5718]">
+                        Saved Locations (tap to use or edit below)
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {savedLocations.map((loc) => {
+                          const active = selectedLocationId === loc.id;
+                          return (
+                            <button
+                              key={loc.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedLocationId(loc.id);
+                                setAddress(loc.address || '');
+                                setPincode(loc.pincode || '');
+                                setPickupCity(loc.city || city || 'Chennai');
+                              }}
+                              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                                active
+                                  ? 'bg-[#141816] text-[#97C353]'
+                                  : 'border border-[#CBE0A5] bg-white text-[#141816] hover:border-[#97C353]'
+                              }`}
+                            >
+                              <MapPin className="h-3.5 w-3.5" />
+                              {loc.label} · {loc.city}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
                   <div className="grid gap-4 sm:grid-cols-2">
                     <input
                       required

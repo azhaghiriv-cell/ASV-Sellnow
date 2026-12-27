@@ -5,19 +5,23 @@ import {
   LogIn,
   LogOut,
   Menu,
+  Moon,
   PackageCheck,
   PlayCircle,
   Search,
+  Sun,
   Tag,
   User,
   X,
 } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import LocationPicker from './LocationPicker';
 
 export default function Navbar({ city, setCity }) {
   const { user, isAuthenticated, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [open, setOpen] = useState(false);
@@ -189,12 +193,27 @@ export default function Navbar({ city, setCity }) {
               My Orders
             </Link>
 
+            {/* Light / Dark Mode Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#CBE0A5] bg-white/80 text-[#141816] transition hover:border-[#97C353] dark:border-[#97C353]/30 dark:bg-[#1A211D] dark:text-[#97C353]"
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
             {isAuthenticated ? (
               <div className="flex items-center gap-2">
-                <span className="hidden items-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700 sm:inline-flex">
+                <Link
+                  to="/profile"
+                  title="Open Profile"
+                  className="hidden items-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700 transition hover:bg-[#97C353] hover:text-[#141816] sm:inline-flex"
+                >
                   <User className="h-3.5 w-3.5" />
                   {user.name || `+91 ${user.phone}`}
-                </span>
+                </Link>
                 <button
                   type="button"
                   onClick={logout}
@@ -276,6 +295,14 @@ export default function Navbar({ city, setCity }) {
                 <PlayCircle className="h-4 w-4 shrink-0 text-slate-500" />
                 How It Works
               </a>
+              <Link
+                to="/profile"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-white/70"
+              >
+                <User className="h-4 w-4 shrink-0 text-slate-500" />
+                My Profile &amp; Theme
+              </Link>
               <Link
                 to="/orders"
                 onClick={() => setMobileMenuOpen(false)}

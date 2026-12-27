@@ -29,10 +29,10 @@ export default function BottomNav() {
       match: (path) => path.startsWith('/orders'),
     },
     {
-      label: isAuthenticated ? 'Account' : 'Login',
-      to: isAuthenticated ? '/orders' : '/login',
+      label: isAuthenticated ? 'Profile' : 'Login',
+      to: isAuthenticated ? '/profile' : '/login',
       icon: User,
-      match: (path) => path.startsWith('/login'),
+      match: (path) => path.startsWith('/profile') || path.startsWith('/login'),
     },
   ];
 
