@@ -44,7 +44,7 @@ export default function ProfilePage({ city, setCity }) {
     deleteLocation,
     setDefaultLocation,
   } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, accent, setAccent, accentOptions } = useTheme();
 
   // Personal info edit state
   const [editingInfo, setEditingInfo] = useState(false);
@@ -319,6 +319,54 @@ export default function ProfilePage({ city, setCity }) {
               </span>
             )}
           </button>
+        </div>
+
+        {/* Accent Color Theme Selector */}
+        <div className="mt-5 border-t border-[#CBE0A5]/70 pt-5">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-extrabold text-[#141816]">App Accent Color</h3>
+              <p className="text-xs text-[#586355]">
+                Pick your favorite color — saved automatically in your browser.
+              </p>
+            </div>
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#E5F0D2] px-2.5 py-1 text-[11px] font-bold capitalize text-[#3D5718]">
+              {accent}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {accentOptions.map((opt) => {
+              const active = accent === opt.id;
+              const checkColor =
+                opt.id === 'blue' || opt.id === 'orange' ? '#FFFFFF' : '#141816';
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setAccent(opt.id)}
+                  className={`flex items-center gap-2.5 rounded-2xl border p-3 text-left transition ${
+                    active
+                      ? 'border-[#97C353] bg-[#F2F8E9] ring-2 ring-[#97C353]/40'
+                      : 'border-slate-200 bg-slate-50 hover:border-[#97C353]/60'
+                  }`}
+                >
+                  <span
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-sm"
+                    style={{ backgroundColor: opt.swatch }}
+                  >
+                    {active && (
+                      <Check className="h-4 w-4" style={{ color: checkColor }} strokeWidth={3} />
+                    )}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-extrabold text-[#141816]">{opt.label}</p>
+                    <p className="truncate text-[10px] text-[#586355]">{opt.hint}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 

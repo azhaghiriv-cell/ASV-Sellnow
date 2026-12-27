@@ -4,6 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ASV Mobiles — Sell Old Phones & Laptops Instantly</title>
+    <script>
+      try {
+        var t = localStorage.getItem('asv_theme');
+        if (t === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        var a = localStorage.getItem('asv_accent');
+        if (a && ['lime', 'blue', 'gold', 'orange'].indexOf(a) !== -1) {
+          document.documentElement.setAttribute('data-accent', a);
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased">
     <div id="root"></div>
