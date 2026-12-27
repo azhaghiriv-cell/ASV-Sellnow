@@ -76,7 +76,7 @@
   button:not([aria-label="Toggle navigation menu"]),
   main a[class*="rounded-xl"][class*="px-"],
   main a[class*="rounded-full"][class*="px-"],
-  header a[class*="bg-[#141816]"],
+  header a[href="/login"],
   header a[class*="bg-blue-600"] {
     backdrop-filter: blur(12px) saturate(140%);
     -webkit-backdrop-filter: blur(12px) saturate(140%);
@@ -89,7 +89,7 @@
   button:not(:disabled):hover,
   main a[class*="rounded-xl"][class*="px-"]:hover,
   main a[class*="rounded-full"][class*="px-"]:hover,
-  header a[class*="bg-[#141816]"]:hover,
+  header a[href="/login"]:hover,
   header a[class*="bg-blue-600"]:hover {
     transform: translateY(-1px);
     box-shadow:
