@@ -1,5 +1,49 @@
 @import "tailwindcss";
 
+@theme {
+  /* Reference palette: Lime Olive (#97C353) + Charcoal (#141816) + Soft Mint-Cream (#F1F8E8) */
+  --color-lime-brand: #97c353;
+  --color-lime-bright: #a4cf5e;
+  --color-lime-deep: #6b942d;
+  --color-charcoal: #141816;
+  --color-charcoal-soft: #1d221f;
+  --color-cream-bg: #f1f7e8;
+
+  /* Remap blue/indigo/sky utilities to olive-lime/charcoal so every page matches seamlessly */
+  --color-blue-50: #f2f8e9;
+  --color-blue-100: #e5f0d2;
+  --color-blue-200: #cbe0a5;
+  --color-blue-300: #b3d27c;
+  --color-blue-400: #97c353;
+  --color-blue-500: #84b040;
+  --color-blue-600: #6b942d;
+  --color-blue-700: #557722;
+  --color-blue-800: #3d5718;
+  --color-blue-900: #26380f;
+  --color-blue-950: #141816;
+
+  --color-indigo-50: #eff5e6;
+  --color-indigo-100: #e0ecd0;
+  --color-indigo-200: #c5dba5;
+  --color-indigo-300: #a8c977;
+  --color-indigo-400: #8db84e;
+  --color-indigo-500: #6d9632;
+  --color-indigo-600: #4c6d1f;
+  --color-indigo-700: #354e15;
+  --color-indigo-800: #24350f;
+  --color-indigo-900: #19240b;
+  --color-indigo-950: #141816;
+
+  --color-sky-50: #f4f9ec;
+  --color-sky-100: #e8f3d6;
+  --color-sky-200: #cfe5ad;
+  --color-sky-300: #b5d682;
+  --color-sky-400: #9cc65b;
+  --color-sky-500: #83b041;
+  --color-sky-600: #668e2b;
+  --color-sky-700: #4f7020;
+}
+
 @layer base {
   html,
   body {
@@ -9,45 +53,48 @@
 
   body {
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: linear-gradient(135deg, #eef2f7 0%, #e4ecf5 50%, #edf2f8 100%);
+    background: linear-gradient(135deg, #f3f8eb 0%, #e8f2d8 50%, #f1f7e8 100%);
+    color: #141816;
     min-height: 100vh;
   }
 }
 
-/* Liquid Glass Cards & Panels */
+/* Crisp Soft-Glass Cards & Panels */
 @layer components {
   [class*="rounded-2xl"][class*="bg-white"],
   [class*="rounded-3xl"][class*="bg-white"] {
-    background-color: rgba(255, 255, 255, 0.62) !important;
-    backdrop-filter: blur(20px) saturate(165%);
-    -webkit-backdrop-filter: blur(20px) saturate(165%);
-    border-color: rgba(255, 255, 255, 0.75) !important;
+    background-color: rgba(255, 255, 255, 0.78) !important;
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border-color: rgba(203, 224, 165, 0.85) !important;
     box-shadow:
-      0 10px 30px rgba(15, 23, 42, 0.08),
+      0 10px 28px rgba(20, 24, 22, 0.06),
       inset 0 1px 1px rgba(255, 255, 255, 0.92);
   }
 
-  /* Liquid Glass Buttons & Pill CTAs (excluding plain header/bottom nav links) */
+  /* Pill CTAs & Buttons */
   button:not([aria-label="Toggle navigation menu"]),
   main a[class*="rounded-xl"][class*="px-"],
   main a[class*="rounded-full"][class*="px-"],
+  header a[class*="bg-[#141816]"],
   header a[class*="bg-blue-600"] {
-    backdrop-filter: blur(14px) saturate(150%);
-    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
     box-shadow:
-      0 4px 14px rgba(15, 23, 42, 0.08),
-      inset 0 1px 1px rgba(255, 255, 255, 0.55);
+      0 4px 14px rgba(20, 24, 22, 0.09),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25);
     transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
   }
 
   button:not(:disabled):hover,
   main a[class*="rounded-xl"][class*="px-"]:hover,
   main a[class*="rounded-full"][class*="px-"]:hover,
+  header a[class*="bg-[#141816]"]:hover,
   header a[class*="bg-blue-600"]:hover {
     transform: translateY(-1px);
     box-shadow:
-      0 8px 20px rgba(15, 23, 42, 0.12),
-      inset 0 1px 2px rgba(255, 255, 255, 0.75);
+      0 8px 20px rgba(20, 24, 22, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
   }
 
   button:not(:disabled):active {

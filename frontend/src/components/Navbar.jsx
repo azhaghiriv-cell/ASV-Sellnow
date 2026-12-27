@@ -57,18 +57,18 @@ export default function Navbar({ city, setCity }) {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-40 rounded-b-3xl border-b border-white/80 bg-white/55 shadow-[0_8px_32px_rgba(37,99,235,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl">
+      <header className="fixed inset-x-0 top-0 z-40 rounded-b-3xl border-b border-[#CBE0A5]/70 bg-[#F7FBF1]/80 shadow-[0_8px_28px_rgba(20,24,22,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6">
           {/* Brand */}
           <Link to="/" className="flex shrink-0 items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-lg font-extrabold text-white shadow-sm">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#141816] text-lg font-extrabold text-[#97C353] shadow-sm">
               A
             </span>
             <div className="leading-tight">
-              <span className="block text-lg font-extrabold tracking-tight text-slate-900">
-                ASV <span className="text-blue-600">Mobiles</span>
+              <span className="block text-lg font-extrabold tracking-tight text-[#141816]">
+                ASV <span className="text-[#6B942D]">Mobiles</span>
               </span>
-              <span className="block text-[10px] font-medium text-slate-400">
+              <span className="block text-[10px] font-medium text-[#586355]">
                 Sell · Reuse · Recycle
               </span>
             </div>
@@ -208,9 +208,9 @@ export default function Navbar({ city, setCity }) {
             ) : (
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 sm:px-4 sm:text-sm"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#141816] px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#262D28] sm:px-4 sm:text-sm"
               >
-                <LogIn className="h-4 w-4 shrink-0" />
+                <LogIn className="h-4 w-4 shrink-0 text-[#97C353]" />
                 Login
               </Link>
             )}

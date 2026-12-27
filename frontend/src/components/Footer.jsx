@@ -3,19 +3,19 @@ import { Laptop, Mail, MapPin, Phone, Smartphone } from 'lucide-react';
 
 export default function Footer({ city }) {
   return (
-    <footer className="border-t border-slate-200 bg-slate-950 text-slate-300">
+    <footer className="border-t border-[#263029] bg-[#141816] text-slate-300">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
         {/* Brand Info */}
         <div className="space-y-3">
           <Link to="/" className="inline-flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-lg font-extrabold text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#97C353] text-lg font-extrabold text-[#141816]">
               A
             </span>
             <div className="leading-tight">
               <span className="block text-lg font-extrabold text-white">
-                ASV <span className="text-blue-400">Mobiles</span>
+                ASV <span className="text-[#97C353]">Mobiles</span>
               </span>
-              <span className="block text-[10px] font-medium text-slate-400">
+              <span className="block text-[10px] font-medium text-[#9BB082]">
                 Sell · Reuse · Recycle
               </span>
             </div>

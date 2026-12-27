@@ -23,7 +23,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="flex min-h-screen flex-col overflow-x-hidden bg-gradient-to-br from-slate-100 via-blue-50/50 to-slate-200/70 pt-16 pb-24">
+        <div className="flex min-h-screen flex-col overflow-x-hidden bg-gradient-to-br from-[#F3F8EB] via-[#E8F2D8] to-[#F1F7E8] pt-16 pb-24">
           <Navbar city={city} setCity={setCity} />
           <main className="flex-1">
             <Routes>

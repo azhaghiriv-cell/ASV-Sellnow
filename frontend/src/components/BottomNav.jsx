@@ -140,11 +140,11 @@ export default function BottomNav() {
         className="fixed inset-x-3 bottom-4 z-50 mx-auto flex max-w-md flex-col items-center gap-2.5 sm:inset-x-0 sm:bottom-6 sm:max-w-lg"
       >
 
-      {/* Light Blue-Tinted Liquid Glass Pill Bar + Separate Search Orb */}
+      {/* Lime-Olive & Charcoal Glass Pill Bar + Separate Search Orb */}
       <div className="flex w-full items-center justify-center gap-2 sm:gap-3">
         <nav
           aria-label="Bottom navigation"
-          className="flex min-w-0 flex-1 items-center justify-between rounded-full border border-white/90 bg-white/78 p-1 shadow-[0_12px_36px_rgba(15,23,42,0.16),inset_0_1px_1px_rgba(255,255,255,0.95)] backdrop-blur-2xl sm:p-1.5"
+          className="flex min-w-0 flex-1 items-center justify-between rounded-full border border-[#CBE0A5]/85 bg-[#F8FCF2]/88 p-1 shadow-[0_12px_32px_rgba(20,24,22,0.14),inset_0_1px_1px_rgba(255,255,255,0.95)] backdrop-blur-2xl sm:p-1.5"
         >
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -155,26 +155,26 @@ export default function BottomNav() {
                 to={item.to}
                 className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-2 text-[10px] font-semibold transition-all duration-200 sm:py-2.5 sm:text-xs ${
                   active
-                    ? 'border border-white/95 bg-blue-600/15 text-blue-700 shadow-[0_4px_14px_rgba(37,99,235,0.16),inset_0_1px_2px_rgba(255,255,255,0.95)]'
-                    : 'text-slate-800 hover:bg-white/70 hover:text-blue-600'
+                    ? 'bg-[#97C353] text-[#141816] shadow-[0_4px_12px_rgba(151,195,83,0.4)]'
+                    : 'text-[#141816]/75 hover:bg-[#E5F0D2]/70 hover:text-[#141816]'
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" strokeWidth={active ? 2.3 : 1.9} />
+                <Icon className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" strokeWidth={active ? 2.4 : 1.9} />
                 <span className="truncate">{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        {/* Separate Circular Glass Search Button */}
+        {/* Separate Circular Charcoal & Lime Search Button */}
         <button
           type="button"
           onClick={() => setSearchOpen((v) => !v)}
           aria-label="Search devices"
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/90 shadow-[0_12px_36px_rgba(15,23,42,0.16),inset_0_1px_1px_rgba(255,255,255,0.95)] backdrop-blur-2xl transition-all duration-200 sm:h-14 sm:w-14 ${
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border shadow-[0_12px_32px_rgba(20,24,22,0.18)] backdrop-blur-2xl transition-all duration-200 sm:h-14 sm:w-14 ${
             searchOpen
-              ? 'scale-105 bg-blue-600 text-white'
-              : 'bg-white/80 text-blue-600 hover:bg-white'
+              ? 'scale-105 border-[#97C353] bg-[#97C353] text-[#141816]'
+              : 'border-[#141816] bg-[#141816] text-[#97C353] hover:bg-[#232925]'
           }`}
         >
           {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
