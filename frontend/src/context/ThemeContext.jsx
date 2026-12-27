@@ -30,7 +30,7 @@ function getInitialAccent() {
   } catch {
     // Ignore storage access errors
   }
-  return 'lime';
+  return 'blue';
 }
 
 export function ThemeProvider({ children }) {

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-accent="blue">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,9 +12,10 @@
           document.documentElement.setAttribute('data-theme', 'dark');
         }
         var a = localStorage.getItem('asv_accent');
-        if (a && ['lime', 'blue', 'gold', 'orange'].indexOf(a) !== -1) {
-          document.documentElement.setAttribute('data-accent', a);
-        }
+        document.documentElement.setAttribute(
+          'data-accent',
+          a && ['lime', 'blue', 'gold', 'orange'].indexOf(a) !== -1 ? a : 'blue'
+        );
       } catch (e) {}
     </script>
   </head>
