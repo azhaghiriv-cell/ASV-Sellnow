@@ -21,6 +21,16 @@
   --accent-dark-text: #b9e075;
   --accent-dark-border: rgba(151, 195, 83, 0.28);
   --accent-glow: rgba(151, 195, 83, 0.35);
+  --accent-glow-soft: rgba(151, 195, 83, 0.22);
+  --surface-dark: #141816;
+  --surface-dark-2: #19201c;
+  --surface-dark-3: #1f2722;
+  --surface-dark-border: #2a332d;
+  --surface-dark-muted: #b7c7a3;
+  --dark-bg-1: #0d110e;
+  --dark-bg-2: #121714;
+  --dark-bg-3: #171e19;
+  --dark-header-bg: rgba(18, 23, 20, 0.92);
   --bg-grad-1: #f3f8eb;
   --bg-grad-2: #e8f2d8;
   --bg-grad-3: #f1f7e8;
@@ -44,6 +54,16 @@
   --accent-dark-text: #93c5fd;
   --accent-dark-border: rgba(59, 130, 246, 0.34);
   --accent-glow: rgba(59, 130, 246, 0.36);
+  --accent-glow-soft: rgba(59, 130, 246, 0.28);
+  --surface-dark: #0f172a;
+  --surface-dark-2: #152038;
+  --surface-dark-3: #1c2b4b;
+  --surface-dark-border: #253659;
+  --surface-dark-muted: #b4c6e7;
+  --dark-bg-1: #090f1d;
+  --dark-bg-2: #0f172a;
+  --dark-bg-3: #14223d;
+  --dark-header-bg: rgba(15, 23, 42, 0.92);
   --bg-grad-1: #eff6ff;
   --bg-grad-2: #e0eeff;
   --bg-grad-3: #f3f8ff;
@@ -67,6 +87,16 @@
   --accent-dark-text: #fde047;
   --accent-dark-border: rgba(250, 204, 21, 0.32);
   --accent-glow: rgba(250, 204, 21, 0.36);
+  --accent-glow-soft: rgba(250, 204, 21, 0.24);
+  --surface-dark: #1c180d;
+  --surface-dark-2: #262011;
+  --surface-dark-3: #332b16;
+  --surface-dark-border: #44391c;
+  --surface-dark-muted: #d6c89d;
+  --dark-bg-1: #120f07;
+  --dark-bg-2: #1a160b;
+  --dark-bg-3: #241e0e;
+  --dark-header-bg: rgba(26, 22, 11, 0.92);
   --bg-grad-1: #fefce8;
   --bg-grad-2: #fef3c7;
   --bg-grad-3: #fffbeb;
@@ -90,6 +120,16 @@
   --accent-dark-text: #fdba74;
   --accent-dark-border: rgba(249, 115, 22, 0.34);
   --accent-glow: rgba(249, 115, 22, 0.36);
+  --accent-glow-soft: rgba(249, 115, 22, 0.28);
+  --surface-dark: #1e140e;
+  --surface-dark-2: #281b12;
+  --surface-dark-3: #352418;
+  --surface-dark-border: #473020;
+  --surface-dark-muted: #dfc0aa;
+  --dark-bg-1: #140d08;
+  --dark-bg-2: #1c120c;
+  --dark-bg-3: #261810;
+  --dark-header-bg: rgba(28, 18, 12, 0.92);
   --bg-grad-1: #fff7ed;
   --bg-grad-2: #ffedd5;
   --bg-grad-3: #fffaf5;
@@ -168,7 +208,7 @@
 
   .dark [class*="rounded-2xl"][class*="bg-white"],
   .dark [class*="rounded-3xl"][class*="bg-white"] {
-    background-color: #19201c !important;
+    background-color: var(--surface-dark-2) !important;
     border-color: var(--accent-dark-border) !important;
     box-shadow:
       0 12px 32px rgba(0, 0, 0, 0.42),
@@ -209,6 +249,29 @@
 [data-accent] .bg-\[\#97C353\] {
   background-color: var(--accent) !important;
   color: var(--accent-on) !important;
+}
+
+[data-accent] .bg-\[\#97C353\]\/15 {
+  background-color: var(--accent-glow-soft) !important;
+}
+
+[data-accent] .bg-\[\#141816\] {
+  background-color: var(--surface-dark) !important;
+}
+
+[data-accent] .border-\[\#2A332D\],
+[data-accent] .border-\[\#263029\] {
+  border-color: var(--surface-dark-border) !important;
+}
+
+[data-accent] .text-\[\#C8D8B2\],
+[data-accent] .text-\[\#B7C7A3\],
+[data-accent] .text-\[\#9BB082\] {
+  color: var(--surface-dark-muted) !important;
+}
+
+[data-accent] .bg-\[\#1F2722\] {
+  background-color: var(--surface-dark-3) !important;
 }
 
 [data-accent] .bg-\[\#97C353\] span,
@@ -332,34 +395,34 @@
   animation-play-state: paused;
 }
 
-/* ===== Dark Mode (Charcoal Obsidian + Active Accent) ===== */
+/* ===== Dark Mode (Accent-Matched Dark Surface + Active Accent) ===== */
 .dark body {
-  background: linear-gradient(135deg, #0d110e 0%, #121714 55%, #161d18 100%);
-  color: #f1f5eb;
+  background: linear-gradient(135deg, var(--dark-bg-1) 0%, var(--dark-bg-2) 55%, var(--dark-bg-3) 100%);
+  color: #f1f5f9;
 }
 
 .dark .from-\[\#F3F8EB\],
 .dark .from-\[\#F6FBF0\] {
-  --tw-gradient-from: #0d110e !important;
+  --tw-gradient-from: var(--dark-bg-1) !important;
 }
 .dark .via-\[\#E8F2D8\],
 .dark .via-\[\#EAF4DC\] {
-  --tw-gradient-via: #121714 !important;
+  --tw-gradient-via: var(--dark-bg-2) !important;
 }
 .dark .to-\[\#F1F7E8\],
 .dark .to-\[\#D9EBBF\] {
-  --tw-gradient-to: #171e19 !important;
+  --tw-gradient-to: var(--dark-bg-3) !important;
 }
 
 .dark header {
-  background-color: rgba(18, 23, 20, 0.92) !important;
+  background-color: var(--dark-header-bg) !important;
   border-color: var(--accent-dark-border) !important;
 }
 
 .dark header button {
-  background-color: #1f2722 !important;
+  background-color: var(--surface-dark-3) !important;
   border-color: var(--accent-dark-border) !important;
-  color: #e8efe0 !important;
+  color: #e8eef5 !important;
 }
 
 .dark header button svg {
@@ -367,7 +430,7 @@
 }
 
 .dark header button span {
-  color: #e8efe0 !important;
+  color: #e8eef5 !important;
 }
 
 .dark header a[href="/login"] {
@@ -387,7 +450,7 @@
 .dark .bg-white,
 .dark .bg-\[\#F1F7E8\],
 .dark .bg-\[\#F6FAF0\] {
-  background-color: #121714 !important;
+  background-color: var(--dark-bg-2) !important;
 }
 
 .dark .bg-\[\#F2F8E9\] {
@@ -403,29 +466,29 @@
 .dark .bg-white\/80,
 .dark .bg-white\/85,
 .dark .bg-white\/90 {
-  background-color: rgba(25, 32, 27, 0.94) !important;
+  background-color: var(--surface-dark-2) !important;
 }
 
 .dark .bg-slate-50,
 .dark .bg-slate-100 {
-  background-color: #202822 !important;
+  background-color: var(--surface-dark-3) !important;
 }
 
 .dark .text-slate-900,
 .dark .text-\[\#141816\] {
-  color: #f1f5eb !important;
+  color: #f4f6f8 !important;
 }
 
 .dark .text-slate-800,
 .dark .text-slate-700 {
-  color: #d7e0cd !important;
+  color: #dce1e8 !important;
 }
 
 .dark .text-slate-600,
 .dark .text-slate-500,
 .dark .text-\[\#586355\],
 .dark .text-\[\#4D584A\] {
-  color: #a7b49c !important;
+  color: var(--surface-dark-muted) !important;
 }
 
 .dark .text-\[\#3D5718\],
@@ -442,23 +505,23 @@
 .dark input,
 .dark textarea,
 .dark select {
-  background-color: #121714 !important;
-  color: #f1f5eb !important;
+  background-color: var(--dark-bg-2) !important;
+  color: #f4f6f8 !important;
   border-color: var(--accent-dark-border) !important;
 }
 
 .dark input::placeholder,
 .dark textarea::placeholder {
-  color: #7c8a72 !important;
+  color: #8b95a5 !important;
 }
 
 .dark nav[aria-label="Bottom navigation"] {
-  background-color: rgba(18, 23, 20, 0.94) !important;
+  background-color: var(--dark-header-bg) !important;
   border-color: var(--accent-dark-border) !important;
 }
 
 .dark nav[aria-label="Bottom navigation"] a:not(.bg-\[\#97C353\]) {
-  color: #d7e0cd !important;
+  color: #dce1e8 !important;
 }
 
 /* Header logo brand colors stay crisp in dark mode */
@@ -473,6 +536,7 @@
 
 /* Mobile dark-mode slide drawer */
 .dark aside {
-  background-color: rgba(18, 23, 20, 0.96) !important;
+  background-color: var(--dark-header-bg) !important;
   border-color: var(--accent-dark-border) !important;
 }
+

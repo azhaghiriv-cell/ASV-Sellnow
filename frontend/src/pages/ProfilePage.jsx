@@ -273,7 +273,9 @@ export default function ProfilePage({ city, setCity }) {
               </span>
               <div>
                 <p className="text-sm font-bold text-[#141816]">Light Mode</p>
-                <p className="text-xs text-[#586355]">Soft Mint-Cream &amp; Lime</p>
+                <p className="text-xs text-[#586355]">
+                  Soft Cream &amp; {accentOptions.find((o) => o.id === accent)?.label || 'Lime'}
+                </p>
               </div>
             </div>
             {theme === 'light' && (
@@ -309,7 +311,7 @@ export default function ProfilePage({ city, setCity }) {
                     theme === 'dark' ? 'text-[#B7C7A3]' : 'text-[#586355]'
                   }`}
                 >
-                  Charcoal Obsidian &amp; Lime
+                  Dark {accentOptions.find((o) => o.id === accent)?.label || 'Lime'} Theme
                 </p>
               </div>
             </div>
