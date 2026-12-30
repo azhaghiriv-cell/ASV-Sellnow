@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   CheckCircle2,
   Clock,
   Download,
+  ExternalLink,
   IndianRupee,
   KeyRound,
   Laptop,
@@ -72,7 +73,9 @@ export default function AdminPage() {
 
   // Per-order pickup OTP inputs
   const [pickupOtps, setPickupOtps] = useState({});
-  const [activeTab, setActiveTab] = useState('orders');
+  const location = useLocation();
+  const isProductsPage = location.pathname.startsWith('/admin/products');
+  const [productCategory, setProductCategory] = useState('sell-old-phone');
 
   const loadData = async () => {
     setLoading(true);
@@ -275,7 +278,7 @@ export default function AdminPage() {
 
   if (!isAdminAuthenticated) {
     return (
-      <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-14 sm:px-6">
+      <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-12 sm:px-6">
         <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-8">
           <div className="mb-6 text-center">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
@@ -392,7 +395,7 @@ export default function AdminPage() {
 
   if (!isAdminAuthenticated) {
     return (
-      <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-14 sm:px-6">
+      <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-12 sm:px-6">
         <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-8">
           <div className="mb-6 text-center">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
@@ -448,137 +451,190 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      {/* Header */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
-            <ShieldCheck className="h-3.5 w-3.5" /> Admin Dashboard
-          </span>
-          <h1 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-            Mobile Orders, Employees &amp; Pickup OTP
-          </h1>
-          <p className="text-sm text-slate-500">
-            Create pickup employees, assign them to orders, trigger pickup OTP, and verify pickup completion.
-          </p>
-        </div>
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            disabled={filteredOrders.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-700 shadow-xs transition hover:bg-emerald-100 disabled:opacity-40"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Export CSV
-          </button>
-          <button
-            type="button"
-            onClick={loadData}
-            disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-xs transition hover:bg-slate-50"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
-          <Link
-            to="/sell/sell-old-phone"
-            className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-blue-700"
-          >
-            + Place Test Order
-          </Link>
-          <button
-            type="button"
-            onClick={adminLogout}
-            title={`Logged in as ${admin?.username || 'admin'}`}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            Logout
-          </button>
-        </div>
-      </div>
+    <div className="min-h-screen">
+      {/* Dedicated Admin Top Navigation */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-6">
+            <Link to="/admin/orders" className="flex items-center gap-2">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
+                <ShieldCheck className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-sm font-extrabold leading-tight text-slate-900">ASV Mobiles</p>
+                <p className="text-[11px] font-semibold text-indigo-600">Admin Panel</p>
+              </div>
+            </Link>
 
-      {/* Summary Stats */}
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>Total Orders</span>
-            <Package className="h-4 w-4 text-blue-600" />
+            <nav className="flex items-center gap-1.5">
+              <NavLink
+                to="/admin/orders"
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                    isActive || location.pathname === '/admin'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-slate-100'
+                  }`
+                }
+              >
+                <Package className="h-4 w-4" />
+                Orders
+              </NavLink>
+              <NavLink
+                to="/admin/products"
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                    isActive
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-slate-100'
+                  }`
+                }
+              >
+                <Smartphone className="h-4 w-4" />
+                Add / Edit Products
+              </NavLink>
+            </nav>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-slate-900">{stats.totalOrders}</p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>Order Received</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-          </div>
-          <p className="mt-2 text-2xl font-extrabold text-emerald-600">{stats.orderReceived}</p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>Pickup Successful</span>
-            <Clock className="h-4 w-4 text-indigo-600" />
-          </div>
-          <p className="mt-2 text-2xl font-extrabold text-indigo-600">{stats.completed}</p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>Total Payout Value</span>
-            <IndianRupee className="h-4 w-4 text-amber-600" />
-          </div>
-          <p className="mt-2 text-2xl font-extrabold text-slate-900">
-            ₹ {stats.totalValue.toLocaleString('en-IN')}
-          </p>
-        </div>
-      </div>
 
-      {/* Admin Section Tabs */}
-      <div className="mb-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-        <button
-          type="button"
-          onClick={() => setActiveTab('orders')}
-          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
-            activeTab === 'orders'
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          <Package className="h-4 w-4" />
-          Orders &amp; Pickup OTP
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('mobiles')}
-          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
-            activeTab === 'mobiles'
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          <Smartphone className="h-4 w-4" />
-          Mobiles (Edit / Delete)
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('laptops')}
-          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
-            activeTab === 'laptops'
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          <Laptop className="h-4 w-4" />
-          Laptops (Edit / Delete)
-        </button>
-      </div>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              View Store
+            </Link>
+            <button
+              type="button"
+              onClick={adminLogout}
+              title={`Logged in as ${admin?.username || 'admin'}`}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Logout
+            </button>
+          </div>
+        </div>
+      </header>
 
-      {activeTab === 'mobiles' ? (
-        <AdminCatalogManager categorySlug="sell-old-phone" />
-      ) : activeTab === 'laptops' ? (
-        <AdminCatalogManager categorySlug="sell-old-laptop" />
-      ) : (
-        <>
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        {isProductsPage ? (
+          <>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
+                  Products &amp; Catalog Management
+                </h1>
+                <p className="text-sm text-slate-500">
+                  Add new devices, edit pricing variants, upload photos, or delete models.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setProductCategory('sell-old-phone')}
+                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                    productCategory === 'sell-old-phone'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <Smartphone className="h-4 w-4" />
+                  Mobiles
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setProductCategory('sell-old-laptop')}
+                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                    productCategory === 'sell-old-laptop'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <Laptop className="h-4 w-4" />
+                  Laptops
+                </button>
+              </div>
+            </div>
+            <AdminCatalogManager categorySlug={productCategory} />
+          </>
+        ) : (
+          <>
+            {/* Orders Header */}
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
+                  Orders, Employees &amp; Pickup OTP
+                </h1>
+                <p className="text-sm text-slate-500">
+                  Create pickup employees, assign them to orders, trigger pickup OTP, and verify pickup completion.
+                </p>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleExportCsv}
+                  disabled={filteredOrders.length === 0}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-700 shadow-xs transition hover:bg-emerald-100 disabled:opacity-40"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Export CSV
+                </button>
+                <button
+                  type="button"
+                  onClick={loadData}
+                  disabled={loading}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-xs transition hover:bg-slate-50"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+                  Refresh
+                </button>
+                <Link
+                  to="/sell/sell-old-phone"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-blue-700"
+                >
+                  + Place Test Order
+                </Link>
+              </div>
+            </div>
+
+            {/* Summary Stats */}
+            <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                  <span>Total Orders</span>
+                  <Package className="h-4 w-4 text-blue-600" />
+                </div>
+                <p className="mt-2 text-2xl font-extrabold text-slate-900">{stats.totalOrders}</p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                  <span>Order Received</span>
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                </div>
+                <p className="mt-2 text-2xl font-extrabold text-emerald-600">{stats.orderReceived}</p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                  <span>Pickup Successful</span>
+                  <Clock className="h-4 w-4 text-indigo-600" />
+                </div>
+                <p className="mt-2 text-2xl font-extrabold text-indigo-600">{stats.completed}</p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                  <span>Total Payout Value</span>
+                  <IndianRupee className="h-4 w-4 text-amber-600" />
+                </div>
+                <p className="mt-2 text-2xl font-extrabold text-slate-900">
+                  ₹ {stats.totalValue.toLocaleString('en-IN')}
+                </p>
+              </div>
+            </div>
 
       {/* Employee Management Section */}
       <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
@@ -996,6 +1052,7 @@ export default function AdminPage() {
       )}
         </>
       )}
+      </div>
     </div>
   );
 }
