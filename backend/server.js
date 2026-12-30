@@ -47,11 +47,37 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: err.message || 'Internal server error' });
 });
 
+const KEEP_ALIVE_INTERVAL_MS = 10 * 60 * 1000;
+
+function startHealthKeepAlive() {
+  const baseUrl = (process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL || '').replace(
+    /\/+$/,
+    '',
+  );
+  if (!baseUrl) return;
+
+  const healthUrl = `${baseUrl}/api/health`;
+  const ping = async () => {
+    try {
+      const res = await fetch(healthUrl);
+      if (!res.ok) {
+        console.warn(`[keep-alive] Health ping returned ${res.status}`);
+      }
+    } catch (err) {
+      console.warn('[keep-alive] Health ping failed:', err.message);
+    }
+  };
+
+  setInterval(ping, KEEP_ALIVE_INTERVAL_MS).unref();
+  console.log(`[keep-alive] Scheduled every 10m -> ${healthUrl}`);
+}
+
 async function start() {
   await connectDB();
   await initCatalogStore();
   app.listen(PORT, () => {
     console.log(`Backend running on http://localhost:${PORT}`);
+    startHealthKeepAlive();
   });
 }
 
